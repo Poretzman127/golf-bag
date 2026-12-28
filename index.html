@@ -35,6 +35,12 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 header .set select{flex:0 1 auto;appearance:none;-webkit-appearance:none;padding:8px 16px 8px 6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2310271a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 5px center/8px}
 @media(max-width:374px){header .hc{font-size:14px}header .set{gap:4px}#hcp{width:44px}}
 </style>
+<style>
+#login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:linear-gradient(var(--sky) 0 55%,var(--turf) 55%)}#login[hidden]{display:none}
+#login form{display:grid;gap:12px;width:100%;max-width:340px;background:var(--bg);padding:28px 24px;border-radius:12px}#login input{width:100%}#login h2{font-size:34px}#logErr{color:var(--red);min-height:24px}
+body.locked{overflow:hidden}body.locked>header,body.locked>nav,body.locked>main{visibility:hidden}
+</style>
+<div id="login" hidden><form id="logF"><h2>Golf bag guide</h2><input id="logU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username" aria-label="Username"><input id="logP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="btn">Log in</button><div id="logErr" role="alert"></div></form></div>
 <header><div class="in"><h1>Golf bag guide</h1><div class="set">
 <label class="hc">Handicap <input id="hcp" type="number" inputmode="decimal" min="0" max="54" step="0.1"></label>
 <select id="who" aria-label="Compare with"><option value="M">Men's</option><option value="W">Women's</option></select>
@@ -63,11 +69,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 
 <style>
 .two{display:grid;gap:36px;padding-block:36px}.two>div{display:grid;gap:14px;align-content:start}.wash{background:var(--wash)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.pc li{padding-left:20px;position:relative;line-height:1.35}.pc li::before{position:absolute;left:0;font-weight:700}#pros li::before{content:'+'}#cons li::before{content:'\2212';color:var(--red)}
 #hand-svg svg{max-width:400px;margin:auto}#hand-svg text{font-size:23px}#above svg{max-width:300px;margin:auto;border-radius:10px}#side svg{max-width:420px;margin:auto}
 @media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
 </style>
 <section class="wash"><div class="in two">
-<div><h2 id="gripH">Grip</h2><div id="hand-svg"></div><h3 id="gripT"></h3><p id="gripP"></p><p id="gripC"></p></div>
+<div><h2 id="gripH">Grip</h2><div id="hand-svg"></div><div class="pc"><div><h3>Pros</h3><ul id="pros"></ul></div><div><h3>Cons</h3><ul id="cons"></ul></div></div></div>
 <div><h2>Clubface</h2><div class="seg" id="faceS"></div><div id="above"></div><h3 id="faceT"></h3><p id="faceP"></p><div id="side"></div></div>
 </div></section>
 
@@ -84,7 +91,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 </style>
 <section id="lad"><div class="in"><div class="head"><h2>Your yardages</h2><label>Yards to the pin <input id="pin" type="number" inputmode="numeric" min="1" max="450"></label></div><p id="pick" style="margin-bottom:12px" role="status"></p>
 <div class="key"><span></span><span></span><span>Typical</span><span id="keyG">You</span></div><div id="rows"></div><p class="small" id="star" style="padding:10px 8px 0"></p></div></section>
-<footer class="in small"><p>Distances: Shot Scope averages published by MyGolfSpy (men's and women's club distance charts, 2026). Numbers marked "estimate" or ~ aren't in those charts and are filled in from neighboring clubs. Handicaps between chart points are worked out from the ones on either side. The charts stop at a 25 handicap for men and 30 for women, so higher ones show that last number. The charts don't say whether they're carry or total. Lofts vary by brand. Setup is standard teaching, not a rule: if something else works for you, keep it.</p></footer>
+<footer class="in small"><p id="who2" hidden style="margin-bottom:12px"><span id="whoN"></span> <button type="button" class="btn alt" id="logOut">Log out</button></p><p>Distances: Shot Scope averages published by MyGolfSpy (men's and women's club distance charts, 2026). Numbers marked "estimate" or ~ aren't in those charts and are filled in from neighboring clubs. Handicaps between chart points are worked out from the ones on either side. The charts stop at a 25 handicap for men and 30 for women, so higher ones show that last number. The charts don't say whether they're carry or total. Lofts vary by brand. Setup is standard teaching, not a rule: if something else works for you, keep it.</p></footer>
 </main>
 
 <style>
@@ -156,8 +163,14 @@ flop:'This is the shot. More open means higher and shorter. Aim your body a litt
 bunker:'The default in good sand. Adds loft and helps the club splash instead of dig.|OK for longer bunker shots or firm sand.|For a buried ball: it digs under it. Expects lots of roll.',
 punch:'Adds height, so avoid it.|The default. Ball back and hands ahead keep it low.|Even lower, turning {L}. Useful to bend around a tree.'};
 F.bunker=F.bunker.replace('Expects','Expect');
-const G={'-1':['Weak','Hand turned toward the target','About 1 knuckle showing. Helps the face stay open, so the ball goes higher and softer. On full shots it tends to leak {R} and lose distance.'],0:['Neutral','Middle ground','About 2 knuckles showing. Easiest to return square.'],1:['Strong','Hand turned away from the target','3 or more knuckles showing. Helps close the face, so the ball flies lower and further. Too much turns into a hook.']};
-const GC={driver:'With driver: neutral to slightly strong suits most people.',wood:'With fairway woods: same grip as your driver.',hybrid:'With hybrids: neutral if you hook them, slightly strong if you slice.',long:'With long irons: slightly strong helps square the face.',mid:'With mid irons: neutral, or slightly strong for more power.',short:'With short irons: neutral. You need control more than yards.',wedge:'With wedges: neutral for full shots, weaker for high soft ones.',putter:'With the putter: both thumbs straight down the top. Palms face each other.',chip:'For chips: neutral. A putting grip works too.',pitch:'For pitches: neutral, or a touch weak for more height.',flop:'For flops: weak and loose. It keeps the face from closing.',bunker:'For bunkers: a touch weak, set after you open the face.',punch:'For punches: neutral and a little firmer.'};
+const G={'-1':['Weak'],0:['Neutral'],1:['Strong']};
+// Weak, neutral, strong for each kind of shot: pros | cons
+const PC={
+full:['Harder to hook;Higher ball flight|Leaks or slices {R};Loses distance','Easiest to square up;Fits most swings|Won\'t fix a slice;No extra power','Lower, longer shots;Helps fix a slice|Can hook {L};Harder to hit it high and soft'],
+short:['High with a soft landing;Good near the green|Shorter;Full shots can leak {R}','Best distance control;Predictable height|No extra yards;Less stop on tight pins','Extra yards;Stays lower in wind|Can pull {L};Rolls out more on the green'],
+touch:['Keeps the face open;Lands soft|Easy to leave short;Takes practice','Predictable roll;Easy to repeat|Less height;Less stop on tight pins','Low and running;Good for long chips|Takes away loft;Front edge can dig'],
+putter:['Can calm a pull|Face can stay open;Harder to repeat','Face stays square;Quiet wrists|Feels different from your full swing','Can calm a push|Face can close;Wrists get active']};
+const pcFor=c=>PC[c.kind==='putter'?'putter':c.kind==='short'||c.kind==='wedge'?'short':c.kind==='shot'&&c.id!=='punch'?'touch':'full'][grip+1].split('|').map(x=>rl(x).split(';').map(t=>`<li>${t}</li>`).join(''));
 const KV={driver:1,wood:.85,hybrid:.7,long:.65,mid:.5,short:.35,wedge:.18,putter:0}, HT={driver:52,wood:50,hybrid:54,long:50,mid:58,short:64,wedge:70,chip:22,pitch:50,flop:78,bunker:60,punch:26};
 
 // ---- The golfer. Every choice is checked by okMe before it reaches the drawing ----
@@ -295,7 +308,7 @@ function render(){const c=cur(),k=key(c),[use,st,ball,hands,tips,miss]=T[c.id].s
  $('setup').innerHTML=[['Loft',c.loft],['Stance',st],['Ball',ball],['Hands',hands],['Weight',c.wt===50?'Even on both feet':`About ${c.wt}% on the lead foot`],['Squeeze',`About ${c.pr} out of 10`]].map(([a,b])=>`<dt>${c.kind==='shot'&&a==='Loft'?'Club':a}</dt><dd>${b}</dd>`).join('');
  $('tips').innerHTML=tips.split(';').map(t=>`<li>${t}</li>`).join('');$('miss').innerHTML=`<b>Common miss:</b> ${miss}`;
  seg('gripS',[[-1,'Weak'],[0,'Neutral'],[1,'Strong']],grip);seg('faceS',[[-1,'Closed'],[0,'Square'],[1,'Open']],face);
- $('gripH').textContent=G[grip][0]+' grip';$('gripT').textContent=G[grip][1];$('gripP').textContent=rl(G[grip][2]);$('gripC').textContent=GC[k];
+ $('gripH').textContent=G[grip][0]+' grip';[$('pros').innerHTML,$('cons').innerHTML]=pcFor(c);
  $('faceT').textContent=['Closed: face points '+rl('{L}'),'Square: face points at the target','Open: face points '+rl('{R}')][face+1];$('faceP').textContent=rl(F[k].split('|')[1-face]);
  if($('note').dataset.id!==c.id||!dirty){dirty=false;$('note').dataset.id=c.id;$('note').value=rec(c.id).note}
  $('who').value=S.who;if(document.activeElement!==$('hcp'))$('hcp').value=S.hcp;$('hand').value=S.hand;stage();handDraw();faceDraw();dist()}
@@ -341,8 +354,23 @@ for(const i of['who','hand'])$(i).onchange=()=>{S={...S,[i]:$(i).value};render()
 // Older saves kept the handicap inside who, such as M15
 const okSet=s=>{const m=s&&/^([MW])(\d*)$/.exec(s.who);if(!m)return null;const h=m[2]?+m[2]:+s.hcp;return{who:m[1],hcp:h>=0&&h<=54?h:15,hand:s.hand==='L'?'L':'R',me:okMe(s.me)}};
 const say=t=>$('stat').textContent=t;
-function local(){try{const j=JSON.parse(localStorage.getItem('golfbag')||'{}');D=j.D||{};S=okSet(j.S)||S}catch{}
- save=async()=>{try{localStorage.setItem('golfbag',JSON.stringify({D,S}));say('Saved in this browser.')}catch{say("Couldn't save here. Open the page signed in to Claude.")}};live=true;render();say('Saving in this browser only.')}
+// Logins for the GitHub copy. To add someone, add their name and the SHA-256 of "golf-bag|name|password".
+// This keeps people's numbers apart. It isn't real security: the page and this list are public.
+const USERS={MPoretz:'ee98b845344a76d6bfa426a3e86478e8b2cc6e1f4b6d50ca392c5cb64c09588c'};
+const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
+function lock(on){document.body.classList.toggle('locked',on);$('login').hidden=!on}
+function local(){const n=lsGet('golfUser');if(n&&Object.hasOwn(USERS,n))openBag(n);else lock(true)}
+function openBag(n){const key='golfbag_'+n,old=lsGet('golfbag');
+ // Anything saved before logins existed belongs to the first account
+ if(n==='MPoretz'&&old&&!lsGet(key)&&lsSet(key,old))lsSet('golfbag',null);
+ try{const j=JSON.parse(lsGet(key)||'{}');D=j.D||{};S=okSet(j.S)||S}catch{}
+ save=async()=>say(lsSet(key,JSON.stringify({D,S}))?'Saved on this device.':"Couldn't save on this device.");
+ lock(false);$('who2').hidden=false;$('whoN').textContent='Logged in as '+n+'.';live=true;render();say('Saves on this device only.')}
+$('logF').onsubmit=async e=>{e.preventDefault();const typed=$('logU').value.trim().toLowerCase(),n=Object.keys(USERS).find(k=>k.toLowerCase()===typed);
+ const h=await hash(`golf-bag|${n}|${$('logP').value}`);if(!n||h!==USERS[n]){$('logErr').textContent='Wrong username or password.';return}
+ lsSet('golfUser',n);$('logP').value='';$('logErr').textContent='';document.activeElement?.blur();openBag(n)};
+$('logOut').onclick=()=>{keep();lsSet('golfUser',null);location.reload()};
 async function boot(){say('Loading your numbers…');const timer=setTimeout(()=>{if(!live)say('Still connecting. The guide works in the meantime.')},10000);
  try{const [db,u]=window.claude?.use?await Promise.all([claude.use('db'),claude.use('user')]):[];const id=u&&await u.id();
  if(!db||!id){clearTimeout(timer);return local()}
