@@ -54,7 +54,7 @@ body.locked{overflow:hidden}body.locked>header,body.locked>nav,body.locked>main{
 #fig [data-r=arms],#fig [data-r=torso]{cursor:grab}#fig svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #shotW{-webkit-user-select:none;user-select:none;position:absolute;z-index:2;right:10px;top:10px;width:45%;border-radius:12px;overflow:hidden;background:#0d1a13;color:#eaf3ec;box-shadow:0 8px 24px #0007}#shotW[hidden]{display:none}#shotW.big{width:calc(100% - 20px)}#shotC{display:block;width:100%;height:118px;cursor:pointer}#shotW.big #shotC{height:230px}
 #shotX{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:#fff;font-size:17px;text-shadow:0 1px 4px #000}#shotN{padding:6px 10px 0;font:700 25px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}#shotN small{display:block;font-size:14px;font-weight:600;line-height:1.3;font-family:Barlow,sans-serif;color:#a9bfb0}
-#shotS{grid-template-columns:auto auto;gap:2px 8px;padding:6px 10px 10px;font-size:14px}#shotS dt{font-weight:400;color:#a9bfb0}#shotS dd{text-align:right;font-weight:600}#shotS .xt{display:none}#shotW.big #shotS .xt{display:block}#shotW.big #shotS{grid-template-columns:auto auto auto auto}
+#shotS{grid-template-columns:auto auto;gap:2px 8px;padding:6px 10px 10px;font-size:14px}#shotS dt{font-weight:400;color:#a9bfb0}#shotS dd{text-align:right;font-weight:600}#shotS[hidden]{display:none!important}#shotS .xt{display:none}#shotW.big #shotS .xt{display:block}#shotW.big #shotS{grid-template-columns:auto auto auto auto}
 #mkOpen{position:absolute;left:10px;bottom:10px;min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#10271a;font-weight:600}
 #info{padding:20px 16px 28px;display:grid;gap:18px;align-content:start}
 #name{font-size:46px}#use{margin-top:6px}
@@ -915,4 +915,4 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,grip,yd:$('yd').value,pin
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
-<script src="ragdoll.js?v=5"></script><script src="facewrap.js?v=3"></script></body></html>
+<script src="ragdoll.js?v=6"></script><script src="facewrap.js?v=3"></script></body></html>
