@@ -32,6 +32,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 #chips button{flex:none;min-width:48px;min-height:44px;padding:4px 12px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}
 #chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#23100b)}
 #gripBar{padding:0 16px 8px;max-width:1180px;margin:auto}#gripBar .seg{max-width:560px}#top{scroll-margin-top:118px}
+#clubMenu{position:absolute;z-index:6;display:grid;min-width:170px;background:var(--bg);border:1.5px solid var(--soft);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px #0006}#clubMenu[hidden]{display:none}#clubMenu button{min-height:48px;padding:8px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;font-weight:600}#clubMenu button:last-child{border-bottom:0}#clubMenu button[aria-pressed=true]{background:var(--deep);color:#fff}
 #chips span{flex:none;width:1px;background:var(--soft);margin-inline:6px}
 </style>
 <style>
@@ -41,7 +42,7 @@ body.locked{overflow:hidden}body.locked>header,body.locked>nav,body.locked>main{
 </style>
 <div id="login" hidden><form id="logF"><h2>Golf Bag</h2><input id="logU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username" aria-label="Username"><input id="logP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="btn">Log in</button><div id="logErr" role="alert"></div></form></div>
 <header><div class="in"><h1>Golf Bag</h1><button type="button" id="profOpen">Profile</button></div></header>
-<nav aria-label="Clubs and shots"><div id="chips"></div><div id="gripBar"><div class="seg" id="gripS" role="group" aria-label="Grip"></div></div></nav>
+<nav aria-label="Clubs and shots"><div id="chips"></div><div id="clubMenu" role="group" aria-label="Pick a club" hidden></div><div id="gripBar"><div class="seg" id="gripS" role="group" aria-label="Grip"></div></div></nav>
 
 <style>
 #top{display:grid;grid-template-columns:minmax(0,1fr)}#stage{background:linear-gradient(var(--sky) 0 var(--hz,46%),var(--turf) var(--hz,46%) 100%)}#figW{position:relative;max-width:520px;margin:auto}#fig text.big{font:700 40px 'Barlow Condensed','Arial Narrow',sans-serif}#fig text.big.lng{font-size:27px}#labOpen{position:absolute;right:10px;bottom:10px;min-height:44px;padding:6px 18px;border:0;border-radius:8px;background:light-dark(#c92f1d,#ff7a63);color:light-dark(#fff,#23100b);font-weight:600}
@@ -118,7 +119,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 .pick{display:grid;gap:4px;padding:4px 16px}.pick>div{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.5fr);gap:8px;align-items:center}.pick>div[hidden]{display:none}.pick i{margin:0!important}#lab .pick select{width:100%;height:34px;min-height:0;padding:0 8px;font-size:16px}#lab .pick .seg{height:34px;min-height:0;box-sizing:border-box}#lab .pick .seg button{height:100%;min-height:0;padding:0 2px;font-size:15px;line-height:1}
 #labStage{position:sticky;top:0;z-index:3;background:var(--bg)}#labV{position:relative}#labC{display:block;width:100%;height:min(42dvh,520px);touch-action:pan-y;cursor:grab;background:#bfe3ee}
 #labTags span{position:absolute;top:0;margin:8px;padding:3px 10px;border-radius:7px;background:#ffffffe6;color:#10271a;font-weight:600;font-size:14px}
-#labV.duo #labC{height:min(42dvh,520px)}#labV.duo.duo2 #labC{height:clamp(280px,74dvh - 158px,760px)}#labTags em{position:absolute;font-size:13px;font-weight:600;font-style:normal;margin:6px;padding:2px 8px;border-radius:6px;background:#10271ab3;color:#fff}#labTags u{position:absolute;background:#fff}#labTwo{display:grid;gap:6px;padding:0 16px 8px}#labTwo[hidden]{display:none}
+#labV.duo #labC{height:min(42dvh,520px)}#labV.duo.duo2 #labC{height:clamp(280px,74dvh - 210px,760px)}#labTags em{position:absolute;font-size:13px;font-weight:600;font-style:normal;margin:6px;padding:2px 8px;border-radius:6px;background:#10271ab3;color:#fff}#labTags u{position:absolute;background:#fff}#labTwo{display:grid;gap:6px;padding:0 16px 8px}#labTwo[hidden]{display:none}#labPh{position:relative;padding:2px 16px 8px;scrollbar-width:none}#labPh::-webkit-scrollbar{display:none}
 #labKey{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:7px;background:#ffffffe6;color:#10271a;font-size:14px}
 .chipsx{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}.chipsx button{flex:none;min-height:44px;padding:4px 13px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}.chipsx button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#23100b)}
 .play{display:flex;gap:10px;align-items:center;padding:4px 16px;border-bottom:1px solid var(--line);box-shadow:0 4px 8px #0002}.play input{flex:1;accent-color:var(--red);padding:0;border:0;background:none}.play .btn{min-width:84px;min-height:36px;padding-block:4px}.play input{min-height:36px}
@@ -134,12 +135,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 <div id="labStage"><div class="pick"><div><i style="background:#ffd23f"></i><select id="lab-a-club" aria-label="First swing club"></select><div class="seg" id="lab-a-grip" role="group" aria-label="First swing grip"><button type="button" data-v="0">Weak</button><button type="button" data-v="1">Neutral</button><button type="button" data-v="2">Strong</button></div></div>
 <div id="labB"><i style="background:#ff5fae"></i><select id="lab-b-club" aria-label="Second swing club"></select><div class="seg" id="lab-b-grip" role="group" aria-label="Second swing grip"><button type="button" data-v="0">Weak</button><button type="button" data-v="1">Neutral</button><button type="button" data-v="2">Strong</button></div></div></div>
 <div id="labV"><canvas id="labC" aria-label="3D swing. Drag to look around, pinch to zoom."></canvas><div id="labTags"></div><p id="labKey" hidden>White arrow: where the face points. Colored arrow: club path.</p></div>
-<div class="play"><button type="button" class="btn" id="labPlay">Play</button><input id="labT" type="range" min="0" max="1000" value="0" aria-label="Swing position"></div></div>
+<div class="play"><button type="button" class="btn" id="labPlay">Play</button><input id="labT" type="range" min="0" max="1000" value="0" aria-label="Swing position"></div>
+<div class="chipsx" id="labPh" role="group" aria-label="Jump to"></div></div>
+<div id="labOpts" style="display:grid;gap:8px;padding:8px 16px 4px"><div class="seg" id="labMode" role="group" aria-label="Compare"><button type="button" data-v="side">Side by side</button><button type="button" data-v="over">Overlay</button><button type="button" data-v="solo">Just one</button></div>
+<div class="seg" id="labSpd" role="group" aria-label="Speed"><button type="button" data-v="1">Full</button><button type="button" data-v="0.5">½</button><button type="button" data-v="0.25">¼</button><button type="button" data-v="0.1">⅒</button></div></div>
 <div class="chipsx" id="labView" role="group" aria-label="Camera"><button type="button" data-v="duo">Two angles</button><button type="button" data-v="face">Face on</button><button type="button" data-v="back">From behind</button><button type="button" data-v="dtl">Down the line</button><button type="button" data-v="above">From above</button><button type="button" data-v="impact">Impact</button><button type="button" data-v="flight">Ball flight</button></div>
 <div id="labTwo" hidden><b>Second angle</b><div class="seg" id="labSec" role="group" aria-label="Second angle"><button type="button" data-v="back">From behind</button><button type="button" data-v="dtl">Down the line</button></div></div>
-<div class="chipsx" id="labPh" role="group" aria-label="Jump to"></div>
-<div style="display:grid;gap:8px;padding:4px 16px"><div class="seg" id="labMode" role="group" aria-label="Compare"><button type="button" data-v="side">Side by side</button><button type="button" data-v="over">Overlay</button><button type="button" data-v="solo">Just one</button></div>
-<div class="seg" id="labSpd" role="group" aria-label="Speed"><button type="button" data-v="1">Full</button><button type="button" data-v="0.5">½</button><button type="button" data-v="0.25">¼</button><button type="button" data-v="0.1">⅒</button></div></div>
 <div id="labBody"><div id="labSay" aria-live="polite"></div><div><div id="labCards"></div><p class="small" style="margin-top:10px">Colored arrow: club path. White dashes: where the ball starts. The bar is the clubface. Angles are drawn bigger than real.</p></div>
 <div style="display:grid;gap:12px"><h3>Where it goes</h3><div id="labTop"></div><h3 id="labSideH">How high</h3><div id="labSide"></div></div>
 <div><table id="labTab"></table></div>
@@ -157,12 +158,14 @@ const W={h:[0,5,10,15,20,25,30],driver:[237,222,204,185,174,167,152],'3w':[210,1
 const est=(a,b,f)=>a.map((x,i)=>Math.round(x*f+b[i]*(1-f))), E={M:{},W:{}};
 E.M['5w']=est(M['3w'],M['4i'],.6);E.M['7w']=est(M['3w'],M['4i'],.35);E.M['3h']=est(M['3w'],M['4i'],.3);E.M['4h']=M['4i'];E.M['5h']=M['5i'];E.M['3i']=est(M['3w'],M['4i'],.2);
 E.W['3h']=est(W['5w'],W['4h'],.5);E.W['3i']=W['4h'];E.W['4i']=est(W['4h'],W['5i'],.5);
+// Other wedge angles sit between their charted neighbors
+for(const[t,e]of[[M,E.M],[W,E.W]]){e.pw44=est(t['9i'],t.pw,.33);e.gw48=est(t.pw,t.gw,.67);e.gw50=est(t.pw,t.gw,.33);e.sw54=est(t.gw,t.sw,.5);e.lw58=est(t.sw,t.lw,.5)}
 // id,name,chip,kind,loft,half stance,ball offset,ball y,hands lead,lead weight %,default grip,pressure
 const C=[
 ['driver','Driver','Driver','driver','9–12°',58,48,418,-14,50,1,4],['3w','3 wood','3W','wood','15°',52,36,413,0,50,1,4],['5w','5 wood','5W','wood','18°',50,32,412,2,50,1,4],['7w','7 wood','7W','wood','21°',49,30,411,3,50,1,4],
 ['3h','3 hybrid','3H','hybrid','19–20°',48,27,410,5,52,1,4],['4h','4 hybrid','4H','hybrid','22–23°',47,25,409,6,52,1,4],['5h','5 hybrid','5H','hybrid','25–26°',46,22,408,7,52,1,4],
 ['3i','3 iron','3i','long','19–21°',47,22,409,7,52,1,4],['4i','4 iron','4i','long','21–24°',46,20,408,8,52,1,4],['5i','5 iron','5i','long','24–27°',45,16,407,9,52,1,4],['6i','6 iron','6i','mid','27–30°',44,11,406,10,55,0,4],['7i','7 iron','7i','mid','30–34°',43,8,405,11,55,0,4],['8i','8 iron','8i','short','34–38°',40,4,403,12,55,0,4],['9i','9 iron','9i','short','38–42°',37,2,402,12,55,0,4],
-['pw','Pitching wedge','PW','wedge','43–47°',34,0,400,12,58,0,4],['gw','Gap wedge','GW','wedge','48–53°',33,0,399,11,58,0,4],['sw','Sand wedge','SW','wedge','54–57°',32,0,398,10,58,0,4],['lw','Lob wedge','LW','wedge','58–62°',32,0,397,9,58,0,4],
+['pw44','Pitching wedge 44°','PW 44°','wedge','44°',34,0,400,12,58,0,4],['pw','Pitching wedge 46°','PW 46°','wedge','46°',34,0,400,12,58,0,4],['gw48','Gap wedge 48°','GW 48°','wedge','48°',33,0,399,11,58,0,4],['gw50','Gap wedge 50°','GW 50°','wedge','50°',33,0,399,11,58,0,4],['gw','Gap wedge 52°','GW 52°','wedge','52°',33,0,399,11,58,0,4],['sw54','Sand wedge 54°','SW 54°','wedge','54°',32,0,398,10,58,0,4],['sw','Sand wedge 56°','SW 56°','wedge','56°',32,0,398,10,58,0,4],['lw58','Lob wedge 58°','LW 58°','wedge','58°',32,0,397,9,58,0,4],['lw','Lob wedge 60°','LW 60°','wedge','60°',32,0,397,9,58,0,4],
 ['putter','Putter','Putter','putter','3–4°',30,12,392,3,50,0,3],
 ['chip','Chip','Chip','shot','PW to SW',15,-5,394,20,70,0,4,'5–30'],['pitch','Pitch','Pitch','shot','GW to LW',24,0,396,8,60,0,4,'20–60'],['flop','Flop','Flop','shot','SW or LW',42,28,398,-4,55,-1,3,'10–30'],['bunker','Greenside bunker','Bunker','shot','SW or LW',46,28,398,-4,60,-1,3,'5–25'],['punch','Punch','Punch','shot','5i to 8i',40,-6,403,22,60,0,5,'100–150']
 ].map(a=>Object.fromEntries(['id','name','chip','kind','loft','s','b','by','lean','wt','grip','pr','range'].map((k,i)=>[k,a[i]])));
@@ -500,16 +503,24 @@ const rl=s=>s.replace(/\{R\}/g,lefty()?'left':'right').replace(/\{L\}/g,lefty()?
 // Straight-line between the charted handicaps; past the last one, use the last one
 const at=(h,a,x)=>{if(x>=h.at(-1))return a.at(-1);const i=h.findIndex(v=>v>x)-1,f=(x-h[i])/(h[i+1]-h[i]);return Math.round(a[i]+(a[i+1]-a[i])*f)};
 const bench=id=>{const t=S.who==='M'?M:W,a=t[id]||E[S.who][id];return a?{y:at(t.h,a,S.hcp),e:!t[id],top:S.hcp>t.h.at(-1)?t.h.at(-1):0}:null};
+for(const[a,b]of[['pw44','pw'],['gw48','gw'],['gw50','gw'],['sw54','sw'],['lw58','lw']])T[a]=T[b];
 const rec=id=>({shots:[],num:null,note:'',...(D[id]||{})});
 // Shots carry g: w, n or s. Older shots have none, and older saves may hold one num for every grip
 const GK=['w','n','s'],gk=()=>GK[grip+1],avg=a=>a.length?Math.round(a.reduce((t,x)=>t+(+x.y||0),0)/a.length):null;
 const byGrip=(id,g)=>{const q=rec(id);return q.nums?.[g]||avg(q.shots.filter(x=>x.g===g).slice(-20))};
 const all=id=>{const q=rec(id);return q.num||avg(q.shots.slice(-20))||avg(GK.map(g=>({y:q.nums?.[g]})).filter(x=>x.y))};
 const mine=id=>byGrip(id,gk())||all(id);
-const out0=new Set(['7w','3h','5h','3i','4i']), inBag=id=>D[id]&&typeof D[id].bag==='boolean'?D[id].bag:!out0.has(id);
+const out0=new Set(['7w','3h','5h','3i','4i','pw44','gw48','gw50','sw54','lw58']), inBag=id=>D[id]&&typeof D[id].bag==='boolean'?D[id].bag:!out0.has(id);
 
 
-function chips(){let k='';html('chips',C.map(c=>{const g=c.kind==='shot'?'s':'c',sp=k&&k!==g?'<span></span>':'';k=g;return sp+`<button data-id="${c.id}">${c.chip}</button>`}).join(''));for(const b of $('chips').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===sel)}
+// Club bar: one button per number or wedge. A button with more than one club opens a menu below it
+const GRP=[['Driver','driver'],['3','3i','3h','3w'],['4','4i','4h'],['5','5i','5h','5w'],['6','6i'],['7','7i','7w'],['8','8i'],['9','9i'],['PW','pw44','pw'],['GW','gw48','gw50','gw'],['SW','sw54','sw'],['LW','lw58','lw'],['Putter','putter'],...C.filter(c=>c.kind==='shot').map(c=>[c.chip,c.id])];
+let menu=-1,menuAt=0;
+function chips(){html('chips',GRP.map(([n,...ids],i)=>(ids[0]==='chip'?'<span></span>':'')+`<button type="button" data-g="${i}" ${ids.length>1?'aria-haspopup="true" aria-controls="clubMenu"':''}>${n}</button>`).join(''));
+ for(const b of $('chips').querySelectorAll('button')){const g=GRP[b.dataset.g];b.setAttribute('aria-pressed',g.includes(sel,1));if(g.length>2)b.setAttribute('aria-expanded',+b.dataset.g===menu)}}
+function openMenu(i){menu=i;const m=$('clubMenu');m.hidden=i<0;chips();if(i<0)return;menuAt=$('chips').scrollLeft;
+ m.innerHTML=GRP[i].slice(1).map(id=>`<button type="button" data-id="${id}" aria-pressed="${id===sel}">${C.find(c=>c.id===id).name}</button>`).join('');
+ const b=$('chips').querySelector(`[data-g="${i}"]`).getBoundingClientRect(),n=m.parentElement.getBoundingClientRect();m.style.top=b.bottom-n.top+4+'px';m.style.left=Math.max(8,Math.min(b.left-n.left,n.width-m.offsetWidth-8))+'px'}
 
 function head(kind,x,y){
  if(kind==='driver')return`<path d="M${x-30} ${y+2}q-2-20 18-21q17 0 17 18q-2 5-10 5h-18q-6 0-7-2z" fill="#20262b"/><path d="M${x-24} ${y-9}q6-8 16-7" stroke="#6d7a82" stroke-width="2.5" fill="none"/>`;
@@ -586,7 +597,7 @@ const seg=(el,o,v)=>html(el,o.map(([k,n])=>`<button data-v="${k}" aria-pressed="
 function lad(){const L=C.filter(c=>c.kind!=='shot'&&c.kind!=='putter'&&inBag(c.id)).map(c=>({c,b:bench(c.id).y,m:mine(c.id),s:!byGrip(c.id,gk())&&!!all(c.id)})),mx=Math.max(...L.map(r=>Math.max(r.b,r.m||0))),p=+$('pin').value;let hit=null;
  if(p>0&&L.length){hit=L.reduce((a,r)=>Math.abs((r.m||r.b)-p)<Math.abs((a.m||a.b)-p)?r:a);const y=hit.m||hit.b;$('pick').textContent=`${hit.c.name}: ${y} yards ${hit.m?hit.s?'across all your shots':`with your ${G[grip][0].toLowerCase()} grip`:'by the typical number'}${Math.abs(y-p)>12?y>p?'. Take a shorter swing.':'. It will come up short.':'.'}`}else $('pick').textContent='';
  $('keyG').textContent=G[grip][0];$('star').textContent=L.some(r=>r.s)?`* No ${G[grip][0].toLowerCase()}-grip number yet, so this uses all your shots.`:'';
- html('rows',L.map(r=>`<button data-id="${r.c.id}" class="${r===hit?'hit':''}"><span>${r.c.chip==='Driver'?'Driver':r.c.name.replace('Pitching wedge','Pitching').replace('Gap wedge','Gap').replace('Sand wedge','Sand').replace('Lob wedge','Lob')}</span><span><i style="width:${r.b/mx*100}%"></i>${r.m?`<i class="m" style="width:${r.m/mx*100}%"></i>`:''}</span><b>${bench(r.c.id).e?'~':''}${r.b}</b><b class="m">${r.m||'–'}${r.s?'*':''}</b></button>`).join(''))}
+ html('rows',L.map(r=>`<button data-id="${r.c.id}" class="${r===hit?'hit':''}"><span>${r.c.chip==='Driver'?'Driver':r.c.kind==='wedge'?r.c.chip:r.c.name}</span><span><i style="width:${r.b/mx*100}%"></i>${r.m?`<i class="m" style="width:${r.m/mx*100}%"></i>`:''}</span><b>${bench(r.c.id).e?'~':''}${r.b}</b><b class="m">${r.m||'–'}${r.s?'*':''}</b></button>`).join(''))}
 
 function dist(){const c=cur(),b=bench(c.id),r=rec(c.id);$('track').style.display=c.kind==='putter'?'none':'grid';$('bagL').style.display=c.kind==='shot'||c.kind==='putter'?'none':'flex';
  const put1=(i,v)=>{const e=$(i);if(e){e.textContent=v;e.classList.toggle('lng',String(v).length>5)}};
@@ -638,7 +649,11 @@ const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.mi
 $('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
 $('labX').onclick=()=>$('lab').close();
 const go=id=>{if(location.hash.slice(1)!==id)location.hash=id;pickClub(id)};
-$('chips').onclick=e=>{const b=e.target.closest('[data-id]');if(b)go(b.dataset.id)};
+$('chips').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const i=+b.dataset.g,g=GRP[i];if(g.length>2)openMenu(menu===i?-1:i);else{openMenu(-1);go(g[1])}};
+$('clubMenu').onclick=e=>{const b=e.target.closest('[data-id]');if(b){openMenu(-1);go(b.dataset.id)}};
+$('chips').addEventListener('scroll',()=>{if(menu>=0&&Math.abs($('chips').scrollLeft-menuAt)>12)openMenu(-1)},{passive:true});
+document.addEventListener('pointerdown',e=>{if(menu>=0&&!e.target.closest('#clubMenu,#chips'))openMenu(-1)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu>=0){const i=menu;openMenu(-1);$('chips').querySelector(`[data-g="${i}"]`).focus()}});
 $('rows').onclick=e=>{const b=e.target.closest('[data-id]');if(b){go(b.dataset.id);$('top').scrollIntoView()}};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==sel)pickClub(h)});
 $('gripS').onclick=e=>{if(e.target.dataset.v){grip=+e.target.dataset.v;render()}};
