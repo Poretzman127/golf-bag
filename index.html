@@ -26,15 +26,13 @@ input,select,textarea{background:var(--bg);border:1.5px solid var(--soft);border
 
 <style>
 header{background:var(--deep);color:#fff;padding-block:14px}header .in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-h1{font-size:34px}header .set{display:flex;gap:5px;flex-wrap:nowrap}header .hc{display:flex;flex:none;gap:6px;align-items:center;font-weight:600}#hcp{width:46px;appearance:textfield;-moz-appearance:textfield}#hcp::-webkit-inner-spin-button{display:none}header select,header input{font-size:16px;padding-inline:6px;background:#fff;color:#10271a;border-color:#fff}
+h1{font-size:34px}#profOpen{min-height:44px;padding:6px 14px;border-radius:8px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:1180px;margin:auto}
 #chips button{flex:none;min-width:48px;min-height:44px;padding:4px 12px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}
 #chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#23100b)}
 #gripBar{padding:0 16px 8px;max-width:1180px;margin:auto}#gripBar .seg{max-width:560px}#top{scroll-margin-top:118px}
 #chips span{flex:none;width:1px;background:var(--soft);margin-inline:6px}
-header .set select{flex:0 1 auto;appearance:none;-webkit-appearance:none;padding:8px 16px 8px 6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2310271a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 5px center/8px}
-@media(max-width:374px){header .hc{font-size:14px}header .set{gap:4px}#hcp{width:44px}}
 </style>
 <style>
 #login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:linear-gradient(var(--sky) 0 55%,var(--turf) 55%)}#login[hidden]{display:none}
@@ -42,10 +40,7 @@ header .set select{flex:0 1 auto;appearance:none;-webkit-appearance:none;padding
 body.locked{overflow:hidden}body.locked>header,body.locked>nav,body.locked>main{visibility:hidden}
 </style>
 <div id="login" hidden><form id="logF"><h2>Golf Bag</h2><input id="logU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username" aria-label="Username"><input id="logP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="btn">Log in</button><div id="logErr" role="alert"></div></form></div>
-<header><div class="in"><h1>Golf Bag</h1><div class="set">
-<label class="hc">Handicap <input id="hcp" type="number" inputmode="decimal" min="0" max="54" step="0.1"></label>
-<select id="who" aria-label="Compare with"><option value="M">Men's</option><option value="W">Women's</option></select>
-<select id="hand" aria-label="Handedness"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></div></div></header>
+<header><div class="in"><h1>Golf Bag</h1><button type="button" id="profOpen">Profile</button></div></header>
 <nav aria-label="Clubs and shots"><div id="chips"></div><div id="gripBar"><div class="seg" id="gripS" role="group" aria-label="Grip"></div></div></nav>
 
 <style>
@@ -107,6 +102,14 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 .op,.sw{display:flex;flex-wrap:wrap;gap:6px}.op button{min-height:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--soft);background:transparent}.op button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 .sw button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--soft)}.sw button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}.any{display:flex;align-items:center;gap:6px;min-height:44px}.any input{width:44px;height:44px;padding:4px}
 </style>
+<style>
+#prof{width:min(420px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:var(--bg);color:var(--ink)}#prof::backdrop{background:#000a}#prof form{display:grid;gap:16px}#prof label{display:grid;gap:6px;font-weight:600}#prof input,#prof select{width:100%;font-weight:400}#prof dl{margin:0}#profMsg{color:var(--red);min-height:22px}#prof [hidden]{display:none!important}
+</style>
+<dialog id="prof" aria-labelledby="profT"><form id="profF" novalidate><h2 id="profT">Your profile</h2><p id="profI"></p>
+<label for="hcp">Handicap<input id="hcp" type="number" inputmode="decimal" min="0" max="54" step="0.1" placeholder="0 to 54"></label>
+<div id="profSet" style="display:grid;gap:16px"><label for="who">Compare me with<select id="who"><option value="">Choose one</option><option value="M">Men's averages</option><option value="W">Women's averages</option></select></label><label for="hand">I play<select id="hand"><option value="">Choose one</option><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label></div>
+<dl id="profFix"><dt>Compared with</dt><dd id="profWho"></dd><dt>Plays</dt><dd id="profHand"></dd></dl>
+<div id="profMsg" role="alert"></div><button class="btn" id="profGo">Save</button></form></dialog>
 <style>
 #lab{width:min(1000px,100vw);max-width:none;height:100dvh;max-height:none;margin:auto;padding:0;border:0;background:var(--bg);color:var(--ink)}#lab[open]{display:block;overflow-y:auto}#lab::backdrop{background:#000a}
 #lab .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--deep);color:#fff}#lab .bar h2{font-size:26px}#lab .bar button{min-height:44px;border-radius:8px;padding:6px 14px;border:0;background:#fff;color:#10271a;font-weight:600}
@@ -593,7 +596,7 @@ function render(){const c=cur(),k=key(c),[use,st,ball,hands,tips,miss]=T[c.id].s
  seg('gripS',[[-1,'Weak'],[0,'Neutral'],[1,'Strong']],grip);
  $('gripH').textContent=G[grip][0]+' grip';[$('pros').innerHTML,$('cons').innerHTML]=pcFor(c);
  if($('note').dataset.id!==c.id||!dirty){dirty=false;$('note').dataset.id=c.id;$('note').value=rec(c.id).note}
- $('who').value=S.who;if(document.activeElement!==$('hcp'))$('hcp').value=S.hcp;$('hand').value=S.hand;stage();handDraw();dist()}
+ stage();handDraw();dist()}
 
 function pickClub(id){if(!C.some(c=>c.id===id))return;keep();sel=id;const c=cur();render();const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').clientWidth/2+b.offsetWidth/2}
 // ---- Golfer maker: one tab at a time, every choice shown as a picture on your own golfer ----
@@ -641,13 +644,16 @@ $('note').oninput=()=>{dirty=true};$('note').onchange=keep;$('saveNote').onclick
 $('inbag').onchange=()=>{if(live)put(sel,{...rec(sel),bag:$('inbag').checked})};
 $('pin').oninput=lad;
 const hc=()=>{const v=$('hcp').value,n=Math.round(+v*10)/10;return v!==''&&n>=0&&n<=54?n:null};
-$('hcp').oninput=()=>{const n=hc();if(n!==null){S={...S,hcp:n};dist()}};
-$('hcp').onchange=()=>{const n=hc();if(n===null){say('Enter a handicap from 0 to 54.');$('hcp').value=S.hcp;return}$('hcp').value=n;if(live)save('settings')};
-$('hcp').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-for(const i of['who','hand'])$(i).onchange=()=>{S={...S,[i]:$(i).value};render();if(live)save('settings')};
-
+// The profile: asked once, then only the handicap can change
+let isSet=false;
+const profile=()=>{const d=$('prof');$('profSet').hidden=isSet;$('profFix').hidden=!isSet;$('profT').textContent=isSet?'Your profile':'Set up your profile';$('profI').textContent=isSet?'Update your handicap whenever it moves.':"You can change your handicap any time. The other two stay set, so pick what fits you.";
+ $('hcp').value=isSet?S.hcp:'';$('who').value=$('hand').value='';$('profWho').textContent=S.who==='M'?"Men's averages":"Women's averages";$('profHand').textContent=lefty()?'Left-handed':'Right-handed';$('profMsg').textContent='';if(!d.open)d.showModal()};
+const settle=ok=>{isSet=isSet||ok;if(!isSet){if(!$('prof').open)profile()}else if($('prof').open&&!$('profSet').hidden)$('prof').close()};
+$('profOpen').onclick=()=>{if(live)profile()};$('prof').addEventListener('cancel',e=>{if(!isSet)e.preventDefault()});$('prof').onclick=e=>{if(isSet&&e.target===$('prof'))$('prof').close()};
+$('profF').onsubmit=e=>{e.preventDefault();const n=hc();if(n===null){$('profMsg').textContent='Enter a handicap from 0 to 54.';return}if(!isSet&&(!$('who').value||!$('hand').value)){$('profMsg').textContent='Pick one for each question.';return}
+ S={...S,hcp:n,...(isSet?{}:{who:$('who').value,hand:$('hand').value}),set:true};isSet=true;$('prof').close();render();if(live)save('settings')};
 // Older saves kept the handicap inside who, such as M15
-const okSet=s=>{const m=s&&/^([MW])(\d*)$/.exec(s.who);if(!m)return null;const h=m[2]?+m[2]:+s.hcp;return{who:m[1],hcp:h>=0&&h<=54?h:15,hand:s.hand==='L'?'L':'R',me:okMe(s.me)}};
+const okSet=s=>{const m=s&&/^([MW])(\d*)$/.exec(s.who);if(!m)return null;const h=m[2]?+m[2]:+s.hcp;return{who:m[1],hcp:h>=0&&h<=54?h:15,hand:s.hand==='L'?'L':'R',me:okMe(s.me),...(s.set===true?{set:true}:{})}};
 const say=t=>$('stat').textContent=t;
 // Logins for the GitHub copy. To add someone, add their name and the SHA-256 of "golf-bag|name|password".
 // This keeps people's numbers apart. It isn't real security: the page and this list are public.
@@ -672,25 +678,27 @@ function openBag(n){const key='golfbag_'+n,old=lsGet('golfbag');let Su=0,busy=fa
  // Anything saved before logins existed belongs to the first account
  if(n==='MPoretz'&&old&&!lsGet(key)&&lsSet(key,old))lsSet('golfbag',null);
  const take=b=>{D=b.D;S=b.S||S;Su=b.Su},bag=()=>cleanBag({D,S,Su}),store=()=>lsSet(key,JSON.stringify(bag()));
- let had=false;try{const j=JSON.parse(lsGet(key)||'{}');had=!!j.S;take(cleanBag(j))}catch{}
+ let had=false;try{const j=JSON.parse(lsGet(key)||'{}');had=!!j.S&&j.Su===undefined;take(cleanBag(j))}catch{}
  if(had&&!Su)Su=1;
  const api=async(path,o={})=>{const q=await fetch(BIN+path,{cache:'no-store',...o,headers:{'X-Master-Key':BINKEY,...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}});if(!q.ok)throw Object.assign(new Error('JSONBin said '+q.status),{code:q.status});return q.json()};
  const find=async()=>{let last='',hit='';for(let i=0;i<20;i++){const a=await api('/c/uncategorized/bins'+(last?'/'+last:''),{headers:{'X-Sort-Order':'descending'}});if(!Array.isArray(a)||!a.length)break;
    for(const b of a)if(b?.snippetMeta?.name===BNAME&&/^[\w-]+$/.test(b.record))hit=b.record; // keep going: the oldest match wins
    const next=a.at(-1).record;if(a.length<10||next===last)break;last=next}return hit};
- async function sync(){clearTimeout(timer);timer=0;if(busy){again=true;return}busy=true;lastSync=Date.now();say('');
+ async function sync(){clearTimeout(timer);timer=0;if(busy){again=true;return}busy=true;lastSync=Date.now();say('');let ok=false;
   try{if(!binId){binId=await find();
      if(!binId){const m=await api('/b',{method:'POST',headers:{'X-Bin-Name':BNAME,'X-Bin-Private':'true'},body:JSON.stringify({users:{[n]:bag()}})});binId=m?.metadata?.id||''}
      if(!binId)throw new Error('no bin ID came back');lsSet('golfBin',binId)}
    const all=(await api(`/b/${binId}/latest`,{headers:{'X-Bin-Meta':'false'}}))||{},theirs=cleanBag(all.users?.[n]),m=merge(bag(),theirs),js=JSON.stringify(m);
    if(js!==JSON.stringify(bag())){take(m);store();render()}
    if(js!==JSON.stringify(theirs))await api('/b/'+binId,{method:'PUT',body:JSON.stringify({...all,users:{...all.users,[n]:m}})});
-   say('')}
+   say('');ok=true}
   catch(e){if(e.code===404){binId='';lsSet('golfBin',null)}say(`Not synced yet (${e.code?e.message:navigator.onLine?e.message:'offline'}).`)}
-  busy=false;if(again){again=false;sync()}}
+  busy=false;if(again){again=false;sync()}
+  // Ask for the profile only once we know there isn't one saved already
+  else if(ok||isSet)settle(S.set===true||Su>0)}
  save=async k=>{const now=Date.now();if(k==='settings')Su=now;else D[k]={...D[k],u:now};if(!store()){say("Couldn't save on this device.");return}say('');clearTimeout(timer);timer=setTimeout(sync,2500)};
  document.addEventListener('visibilitychange',()=>{if(document.hidden?timer:Date.now()-lastSync>60000)sync()});addEventListener('online',sync);
- lock(false);$('who2').hidden=false;$('whoN').textContent='Logged in as '+n+'.';live=true;render();sync()}
+ lock(false);$('who2').hidden=false;$('whoN').textContent='Logged in as '+n+'.';live=true;isSet=S.set===true||Su>0;render();sync()}
 $('logF').onsubmit=async e=>{e.preventDefault();const typed=$('logU').value.trim().toLowerCase(),n=Object.keys(USERS).find(k=>k.toLowerCase()===typed);
  const h=await hash(`golf-bag|${n}|${$('logP').value}`);if(!n||h!==USERS[n]){$('logErr').textContent='Wrong username or password.';return}
  lsSet('golfUser',n);$('logP').value='';$('logErr').textContent='';document.activeElement?.blur();openBag(n)};
@@ -701,8 +709,8 @@ async function boot(){say('Loading your numbers…');const timer=setTimeout(()=>
  const root='data/users/'+id;
  save=async k=>{if(pend[k]){pend[k]=2;return}pend[k]=1;say('');
   try{do{pend[k]=1;await db.doc(root+'/'+k).set(k==='settings'?{...S}:{...D[k]})}while(pend[k]===2);say('')}catch{say("That didn't save. Check your connection and try again.")}delete pend[k]};
- db.collection(root).onSnapshot(q=>{const seen=new Set();for(const d of q.docs){seen.add(d.id);if(pend[d.id])continue;if(d.id==='settings'){if(document.activeElement!==$('hcp'))S=okSet(d.data())||S}else D[d.id]=d.data()}
-  if(!q.metadata?.fromCache){for(const k in D)if(!seen.has(k)&&!pend[k])delete D[k];if(!live){live=true;clearTimeout(timer);say('')}}render()},()=>{clearTimeout(timer);live=false;render();say("Couldn't load your numbers. Reopen the page to try again.")});
+ db.collection(root).onSnapshot(q=>{const seen=new Set();for(const d of q.docs){seen.add(d.id);if(pend[d.id])continue;if(d.id==='settings'){const o=okSet(d.data());if(o){S=o;isSet=true}}else D[d.id]=d.data()}
+  if(!q.metadata?.fromCache){for(const k in D)if(!seen.has(k)&&!pend[k])delete D[k];if(!live){live=true;clearTimeout(timer);say('');settle(isSet)}}render()},()=>{clearTimeout(timer);live=false;render();say("Couldn't load your numbers. Reopen the page to try again.")});
  }catch{clearTimeout(timer);say("Couldn't load your numbers. Reopen the page to try again.")}}
 function start(d){d=d||{};const h=location.hash.slice(1);sel=C.some(c=>c.id===h)?h:C.some(c=>c.id===d.sel)?d.sel:'7i';if(d.sel===sel)grip=d.grip;pickClub(sel);$('yd').value=d.yd||'';$('pin').value=d.pin||'';if(d.note!=null&&d.sel===sel){$('note').value=d.note;dirty=true}lad();boot()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,grip,yd:$('yd').value,pin:$('pin').value,note:dirty?$('note').value:null}));
