@@ -100,6 +100,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 #mk .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--deep);color:#fff}#mk .bar h2{font-size:26px;flex:1}#mk .bar button{min-height:44px;border-radius:8px;padding:6px 14px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600}#mk #mkDone{background:#fff;color:#10271a}
 #mkp{flex:none;background:linear-gradient(var(--sky) 0 62%,var(--turf) 62%)}#mkp svg{height:min(40dvh,400px);width:auto;margin:auto}
 #mkb{flex:1;overflow-y:auto;padding:16px 16px 48px;display:grid;gap:14px;align-content:start}.tabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line)}.tabs button{flex:none;min-height:44px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-weight:600}.tabs button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.sl{-webkit-appearance:none;appearance:none;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;touch-action:pan-y}.sl::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--red) var(--v),var(--line) var(--v))}.sl::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--red) var(--v),var(--line) var(--v))}.sl::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 1px 4px #0005}.sl::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--red)}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:-8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.tiles button{display:grid;gap:4px;align-content:start;padding:4px 4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:14px;line-height:1.2}.tiles svg{width:100%;height:92px;border-radius:7px;background:light-dark(#dcecf0,#8fb3bd)}.tiles .txt{min-height:44px;align-content:center;padding:8px}.tiles button[aria-pressed=true]{border-color:var(--red);font-weight:600}
 .row{display:grid;gap:6px}.row[hidden]{display:none}
 .op,.sw{display:flex;flex-wrap:wrap;gap:6px}.op button{min-height:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--soft);background:transparent}.op button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
@@ -336,13 +337,13 @@ function cloPat(id,name,a,b){
  Diagonal:()=>t(12,12,`<rect width="5" height="12" ${B}/>`,'patternTransform="rotate(38)"'),
  Geometric:()=>t(18,16,`<path d="M0 16L9 0L18 16Z" ${B}/><path d="M4.500 16L9 8L13.500 16Z" fill="${a}"/><path d="M0 0H18L13.500 8M4.500 8L0 0" fill="none" stroke="${b}" stroke-width=".800" opacity=".6"/>`)}[name]?.()||''}
 function cloArt(me,g){
- const{u,CX,hd,L,R,b,sh,wa,hp}=g,T=CLO_OPT.top[1][me.top]||'Polo',P=CLO_OPT.pat[1][me.pat]||'Plain',B=CLO_OPT.legs[1][me.legs]||'Pants',Q=CLO_OPT.patL[1][me.patL]||'Plain',K=CLO_OPT.shoes[1][me.shoes]||'Classic',O=CLO_OPT.socks[1][me.socks]||'Ankle';
+ const{u,CX,hd,L,R,b,sh,wa,hp}=g,up=g.up||0,lo=g.lo||0,fat=g.fat||0,cv=g.cv||0,th=b*(1+.15*up-.08*lo+.10*fat+.04*cv),cf=b*(1+.24*up-.09*lo+.05*fat),T=CLO_OPT.top[1][me.top]||'Polo',P=CLO_OPT.pat[1][me.pat]||'Plain',B=CLO_OPT.legs[1][me.legs]||'Pants',Q=CLO_OPT.patL[1][me.patL]||'Plain',K=CLO_OPT.shoes[1][me.shoes]||'Classic',O=CLO_OPT.socks[1][me.socks]||'Ankle';
  const f=v=>+v.toFixed(1),sk=me.skin,tc=me.topC,t2=me.top2,bc=me.legsC,b2=me.legs2||'#17324f',ac=me.shoes2||'#20262b',ink='#2a3439';
  const swatch=(id,name,a,z,y0,y1)=>name==='Gradient'?`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${y1}"><stop offset=".08" stop-color="${a}"/><stop offset=".95" stop-color="${z}"/></linearGradient>`:cloPat(id,name,a,z);
  const fillOf=(id,name,a,z,y0,y1)=>{const d=swatch(id,name,a,z,y0,y1);return[d&&`<defs>${d}</defs>`,d?`url(#${id})`:a]};
  // ---- legs: an axis from hip to ankle with a half width at each height; k runs -1 (viewer's left edge) to 1
  const ramp=(v,a,z)=>{const q=Math.min(1,Math.max(0,(v-a)/(z-a)));return q*q*(3-2*q)},pts=(y,k)=>{for(let i=1;i<k.length;i++)if(y<=k[i][0]){const[a,p]=k[i-1],[c,q]=k[i];return p+(q-p)*ramp(y,a,c)}return k.at(-1)[1]};
- const W={cloth:[[226,hp*.5],[262,17*b],[312,14*b],[376,11.5]],jog:[[226,hp*.5],[262,17*b],[318,14*b],[352,11.5],[362,8.5],[376,8.5]],tight:[[226,hp*.5],[262,16*b],[309,10.5*b],[330,10.5*b],[368,6.8]],bare:[[226,hp*.5],[262,15.5*b],[309,10*b],[330,10.3*b],[366,6.4],[376,6.4]],shorts:[[226,hp*.5],[262,18.5*b],[330,18*b]]};
+ const W={cloth:[[226,hp*.5],[262,17*th],[312,14*(th+cf)/2],[376,11.5]],jog:[[226,hp*.5],[262,17*th],[318,14*(th+cf)/2],[352,11.5],[362,8.5],[376,8.5]],tight:[[226,hp*.5],[262,16*th],[309,10.5*b*(1+.06*up)],[330,10.5*cf],[368,6.8]],bare:[[226,hp*.5],[262,15.5*th],[309,10*b*(1+.06*up)],[330,10.3*cf],[366,6.4+.5*up],[376,6.4+.5*up]],shorts:[[226,hp*.5],[262,18.5*th],[330,18*th]]};
  const edge=(d,w,y,k)=>{const x=d>0?L:R,q=(y-228)/146,ax=CX+d*hp*.5+(x-CX-d*hp*.5)*q,h=pts(y,w);let e=ax+k*h;const inn=k*d<0;if(inn){const v=ramp(y,248,296),i=ax-d*h,cl=CX+(i-CX)*v;e=ax+(cl-ax)*Math.abs(k)}return e};
  const shape=(d,w,y0,y1,k0=-1,k1=1,dip=0)=>{const n=Math.max(4,Math.round((y1-y0)/7)),A=[],Z=[];for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;A.push(f(edge(d,w,y,k0))+' '+f(y));Z.push(f(edge(d,w,y,k1))+' '+f(y))}const ex=(+A.at(-1).split(' ')[0]+ +Z.at(-1).split(' ')[0])/2;return`M${A.join('L')}Q${f(ex)} ${f(y1+dip)} ${Z.reverse().join('L')}Z`};
  const line=(d,w,y0,y1,k,c,sw)=>{const A=[];for(let i=0;i<=6;i++){const y=y0+(y1-y0)*i/6;A.push(f(edge(d,w,y,k))+' '+f(y))}return`<path d="M${A.join('L')}" fill="none" stroke="${c}" stroke-width="${sw}"/>`};
@@ -352,7 +353,7 @@ function cloArt(me,g){
  const side=(d,w,y0,y1)=>Q==='Side stripe'?`<path d="${shape(d,w,y0,y1,d*.68,d*.94)}" fill="${b2}"/>`:'';
  let legs=ld;
  if(bare){const top={'Crew':340,'Knee high':318,'Ankle':360}[O],sc=me.sockC||'#ffffff';
-  legs+=both(d=>`${limb(d,W.bare,232,376,sk)}<path d="M${f(edge(d,W.bare,311,-.55))} 306Q${f(edge(d,W.bare,311,0))} 302 ${f(edge(d,W.bare,311,.55))} 306M${f(edge(d,W.bare,317,-.45))} 316Q${f(edge(d,W.bare,317,0))} 320 ${f(edge(d,W.bare,317,.45))} 316" fill="none" stroke="${mix(sk,.72)}" stroke-width="1.400" stroke-linecap="round"/>${top?limb(d,W.bare.map(([y,w])=>[y,w+.7]),top,376,sc)+line(d,W.bare,top+3,top+3.1,0,'#0000',1)+`<path d="M${f(edge(d,W.bare,top+3,-1)-.7)} ${top+3}H${f(edge(d,W.bare,top+3,1)+.7)}" stroke="#0000002b"/>`:''}`)}
+  legs+=both(d=>`${limb(d,W.bare,232,376,sk)}<path d="M${f(edge(d,W.bare,311,-.55))} 306Q${f(edge(d,W.bare,311,0))} 302 ${f(edge(d,W.bare,311,.55))} 306M${f(edge(d,W.bare,317,-.45))} 316Q${f(edge(d,W.bare,317,0))} 320 ${f(edge(d,W.bare,317,.45))} 316" fill="none" stroke="${mix(sk,.72)}" stroke-width="1.400" stroke-linecap="round"/>${up>.2?`<g opacity="${f((up-.1)*.8)}">${line(d,W.bare,322,346,d*.42,mix(sk,.66),1.5)+line(d,W.bare,280,300,d*.3,mix(sk,.7),1.5)}</g>`:''}${top?limb(d,W.bare.map(([y,w])=>[y,w+.7]),top,376,sc)+line(d,W.bare,top+3,top+3.1,0,'#0000',1)+`<path d="M${f(edge(d,W.bare,top+3,-1)-.7)} ${top+3}H${f(edge(d,W.bare,top+3,1)+.7)}" stroke="#0000002b"/>`:''}`)}
  const crease=(w,y1)=>both(d=>line(d,w,256,y1,-.08,'#00000026',1.3)+line(d,w,256,y1,.02,'#ffffff1f',1.1)),fly=`<path d="M${CX} 232V252M${CX} 250Q${CX-5} 253 ${CX-9} 251M${CX+1} 251Q${CX+6} 254 ${CX+10} 252" stroke="#00000026" stroke-width="1.300" fill="none"/>`,pock=both(d=>`<path d="M${f(CX+d*hp*.62)} 232Q${f(CX+d*hp*.72)} 243 ${f(CX+d*hp*.98)} 247" fill="none" stroke="#0000002b" stroke-width="1.300"/>`);
  if(B==='Pants')legs+=both(d=>limb(d,W.cloth,226,377,lf,3)+side(d,W.cloth,230,377))+crease(W.cloth,370)+both(d=>`<path d="M${f(edge(d,W.cloth,366,-.8))} 366Q${f(edge(d,W.cloth,370,0))} 371 ${f(edge(d,W.cloth,366,.5))} 367" fill="none" stroke="#0000001c" stroke-width="1.300"/>`)+fly+pock;
  if(B==='Joggers')legs+=both(d=>limb(d,W.jog,226,366,lf)+side(d,W.jog,230,354)+limb(d,W.jog,360,374,mix(bc,.86)))+both(d=>[-.5,0,.5].map(k=>line(d,W.jog,362,373,k,'#0000001f',1)).join('')+`<path d="M${f(edge(d,W.jog,318,-.7))} 316q6 4 11 2" fill="none" stroke="#0000001c" stroke-width="1.500"/>`)+fly+pock;
@@ -374,13 +375,17 @@ function cloArt(me,g){
  const shoes=shoe(R,-1)+shoe(L,1);
  // ---- torso
  const loose=['Hoodie','Rain jacket','Crewneck sweater','Bowling shirt','Sweater vest','Tank top','Quarter zip'].includes(T),hem=loose?241:231,hx=hp+(loose?1.500:0);
- const body=`M${f(hd-sh)} 137Q${f(hd-sh*.55)} 117 ${hd} 117T${f(hd+sh)} 131Q${f(CX+wa+7)} 162 ${f(CX+wa+(loose?2:0))} 190Q${f(CX+wa+(loose?2:0))} 208 ${f(CX+hx)} 229V${hem}${loose?`Q${CX} ${hem+5} ${f(CX-hx)} ${hem}`:`H${f(CX-hx)}`}V229Q${f(CX-wa-(loose?2:0))} 208 ${f(CX-wa-(loose?2:0))} 190Q${f(CX-wa-7)} 166 ${f(hd-sh)} 137Z`;
+ const lx=loose?2:0,ch=7+7*up-1.5*lo-4*fat,tr=f(117-5*up),wy=190+13*fat;
+ const body=`M${f(hd-sh)} 137Q${f(hd-sh*.55)} ${tr} ${hd} 117Q${f(hd+sh*.55)} ${tr} ${f(hd+sh)} 131Q${f(CX+wa+ch)} 162 ${f(CX+wa+lx)} ${f(wy)}Q${f(CX+wa+lx)} 211 ${f(CX+hx)} 229V${hem}${loose?`Q${CX} ${hem+5} ${f(CX-hx)} ${hem}`:`H${f(CX-hx)}`}V229Q${f(CX-wa-lx)} 211 ${f(CX-wa-lx)} ${f(wy)}Q${f(CX-wa-ch)} 166 ${f(hd-sh)} 137Z`;
  const special=P==='Color block'||P==='Chest stripe'||P==='Plain',vest=T==='Sweater vest';
  const[td,tf]=fillOf(u+'pt',P,tc,t2,122,232),dd=swatch(u+'pd',P,mix(tc,.84),mix(t2,.84),122,232);
  const under=vest?(tc==='#ffffff'?'#8fc3e8':'#ffffff'):tc;
  const chest=P==='Color block'?`<path d="M100 100H300V158Q${CX} 164 100 158Z" fill="${t2}"/>`:P==='Chest stripe'?`<path d="M100 154H300V170H100Z" fill="${t2}"/><path d="M100 174H300" stroke="${t2}" stroke-width="2.500"/>`:'';
  const w2=f(CX+wa),w1=f(CX-wa);
- const folds=`<path d="M${f(hd+sh*.42)} 110Q${f(CX+wa*.62)} 170 ${f(CX+wa*.42)} 250H${CX+90}V110Z" fill="#00000017"/><path d="M${f(hd+sh*.8)} 110Q${f(CX+wa*.86)} 176 ${f(CX+wa*.74)} 250H${CX+90}V110Z" fill="#00000014"/><path d="M${f(hd-sh*.72)} 128Q${f(CX-wa*.8)} 170 ${f(CX-wa*.7)} 214" stroke="#ffffff12" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${w2} 196Q${f(CX+wa*.55)} 206 ${f(CX+wa*.2)} 205M${w1} 204Q${f(CX-wa*.6)} 214 ${f(CX-wa*.25)} 213M${f(hd+sh*.72)} 150Q${f(hd+sh*.5)} 162 ${f(hd+sh*.3)} 164M${f(hd-sh*.74)} 154Q${f(hd-sh*.55)} 165 ${f(hd-sh*.36)} 167" stroke="#0000001f" stroke-width="2" fill="none" stroke-linecap="round"/>${me.shape?`<path d="M${f(hd-27*b)} 166q${f(12*b)} 10 ${f(25*b)} 1q${f(14*b)} 9 ${f(27*b)}-2" stroke="#00000026" stroke-width="2.200" fill="none" stroke-linecap="round"/>`:''}`;
+ // muscle and soft weight under the cloth; roomy tops show less of it
+ const mo=(up-.12)*(loose&&T!=='Tank top'?.45:1),pe=mo*(1-Math.min(.75,cv*.75)),n2=v=>Math.max(0,v).toFixed(2);
+ const build=(mo>0?`<g fill="none" stroke="#000" stroke-linecap="round"><path d="M${f(hd-sh*.74)} 152Q${f(hd-sh*.6)} 171 ${f(hd-4)} 164M${f(hd+sh*.74)} 149Q${f(hd+sh*.6)} 169 ${f(hd+4)} 164" stroke-width="2.600" opacity="${n2(pe*.3)}"/><path d="M${hd} 138Q${hd} 152 ${hd} 163" stroke-width="2" opacity="${n2(pe*.2)}"/><path d="M${f(CX)} 172V214M${f(CX-13)} 183h9M${f(CX+4)} 183h9M${f(CX-12)} 197h8M${f(CX+4)} 197h8" stroke-width="1.700" opacity="${n2((mo-.25)*.24)}"/><path d="M${f(CX-wa*.86)} 172Q${f(CX-wa*.72)} 192 ${f(CX-wa*.62)} 212M${f(CX+wa*.86)} 170Q${f(CX+wa*.72)} 192 ${f(CX+wa*.62)} 212" stroke-width="3" opacity="${n2(mo*.13)}"/></g><path d="M${f(hd-sh*.6)} 148Q${f(hd-sh*.42)} 140 ${f(hd-sh*.2)} 148" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${n2(mo*.13)}"/>`:'')+(fat>.1?`<path d="M${f(CX-wa*.8)} 210Q${CX} ${f(224+3*fat)} ${f(CX+wa*.8)} 209" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round" opacity="${n2(fat*.15)}"/><path d="M${f(CX-wa*.45)} 186Q${f(CX-wa*.5)} 200 ${f(CX-wa*.36)} 210" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity="${n2(fat*.1)}"/>`:'');
+ const folds=`<path d="M${f(hd+sh*.42)} 110Q${f(CX+wa*.62)} 170 ${f(CX+wa*.42)} 250H${CX+90}V110Z" fill="#00000017"/><path d="M${f(hd+sh*.8)} 110Q${f(CX+wa*.86)} 176 ${f(CX+wa*.74)} 250H${CX+90}V110Z" fill="#00000014"/><path d="M${f(hd-sh*.72)} 128Q${f(CX-wa*.8)} 170 ${f(CX-wa*.7)} 214" stroke="#ffffff12" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${w2} 196Q${f(CX+wa*.55)} 206 ${f(CX+wa*.2)} 205M${w1} 204Q${f(CX-wa*.6)} 214 ${f(CX-wa*.25)} 213M${f(hd+sh*.72)} 150Q${f(hd+sh*.5)} 162 ${f(hd+sh*.3)} 164M${f(hd-sh*.74)} 154Q${f(hd-sh*.55)} 165 ${f(hd-sh*.36)} 167" stroke="#0000001f" stroke-width="2" fill="none" stroke-linecap="round"/>${cv>.12?`<path d="M${f(hd-27*b)} 166q${f(12*b)} 10 ${f(25*b)} 1q${f(14*b)} 9 ${f(27*b)}-2" stroke="#000" opacity="${f(Math.min(.2,cv*.15)*10)/10}" stroke-width="2.200" fill="none" stroke-linecap="round"/>`:''}${build}`;
  const lite=tc==='#ffffff'||tc==='#f1ece0',seam=lite?'#0000003d':'#0000004d',btn=lite?'#7d888f':'#fff',dot=(x,y)=>`<circle cx="${f(x)}" cy="${f(y)}" r="1.300" fill="${btn}" stroke="#0004" stroke-width=".400"/>`;
  const rib=(y,h)=>`<g clip-path="url(#${u}t)"><rect x="100" y="${y}" width="200" height="${h+8}" fill="${mix(tc,.84)}"/><path d="${Array.from({length:26},(_,i)=>`M${f(CX-hp-4+i*(hp*2+8)/25)} ${y}v${h+8}`).join('')}" stroke="#00000024"/></g>`;
  const down=y=>f(hd+(CX-hd)*Math.min(1,(y-126)/60));
@@ -403,7 +408,7 @@ function cloArt(me,g){
   collar=vneck(140,10)+`<g fill="${t2}" stroke="#00000038" stroke-width=".900" stroke-linejoin="round"><path d="M${hd-11} 110L${hd-19} 122L${hd-14} 134L${hd} 141Q${hd-8} 126 ${hd-9} 111Z"/><path d="M${hd+11} 110L${hd+19} 122L${hd+14} 134L${hd} 141Q${hd+8} 126 ${hd+9} 111Z"/></g>`}
  if(vest){over=rib(234,8);collar=`<path d="M${hd-14} 118L${hd} 150L${hd+14} 118Q${hd} 124 ${hd-14} 118Z" fill="${under}"/><path d="M${hd} 126V149" stroke="#0003"/>${[133,141].map(y=>`<circle cx="${hd}" cy="${y}" r="1.100" fill="#8a949a"/>`).join('')}<path d="M${hd-15} 119L${hd} 151L${hd+15} 119" fill="none" stroke="${mix(tc,.8)}" stroke-width="4" stroke-linejoin="round"/>`+vneck(126,8)+flaps(under)}
  let base=tf,shp=body;
- if(T==='Tank top')shp=`M${f(hd-23*b)} 122L${f(hd-15*b)} 118Q${f(hd-13*b)} 144 ${hd} 145Q${f(hd+13*b)} 144 ${f(hd+15*b)} 118L${f(hd+23*b)} 121Q${f(hd+24*b)} 148 ${f(CX+wa+4)} 163L${f(CX+wa+2)} 190Q${f(CX+wa+2)} 208 ${f(CX+hx)} 229V${hem}Q${CX} ${hem+5} ${f(CX-hx)} ${hem}V229Q${f(CX-wa-2)} 208 ${f(CX-wa-2)} 190L${f(CX-wa-4)} 165Q${f(hd-24*b)} 150 ${f(hd-23*b)} 122Z`;
+ if(T==='Tank top')shp=`M${f(hd-23*b)} 122L${f(hd-15*b)} 118Q${f(hd-13*b)} 144 ${hd} 145Q${f(hd+13*b)} 144 ${f(hd+15*b)} 118L${f(hd+23*b)} 121Q${f(hd+24*b)} 148 ${f(CX+wa+ch*.62-4*fat)} 163L${f(CX+wa+2)} ${f(wy)}Q${f(CX+wa+2)} 211 ${f(CX+hx)} 229V${hem}Q${CX} ${hem+5} ${f(CX-hx)} ${hem}V229Q${f(CX-wa-2)} 211 ${f(CX-wa-2)} ${f(wy)}L${f(CX-wa-ch*.62+4*fat)} 165Q${f(hd-24*b)} 150 ${f(hd-23*b)} 122Z`;
  const skinUp=T==='Tank top'?`<path d="${body}" fill="${sk}"/><path d="M${hd-4} 127Q${f(hd-16*b)} 124 ${f(hd-27*b)} 129M${hd+4} 127Q${f(hd+16*b)} 124 ${f(hd+27*b)} 127" stroke="${mix(sk,.78)}" stroke-width="1.500" fill="none" stroke-linecap="round"/>`:'';
  if(T==='Tank top')collar=`<path d="M${f(hd-15*b)} 118Q${f(hd-13*b)} 144 ${hd} 145Q${f(hd+13*b)} 144 ${f(hd+15*b)} 118" fill="none" stroke="${mix(tc,.8)}" stroke-width="2"/>`;
  const armH=vest?`<path d="M${f(hd-sh*.76)} 121Q${f(hd-sh*.72)} 146 ${f(hd-sh*.98)} 160M${f(hd+sh*.76)} 119Q${f(hd+sh*.72)} 144 ${f(hd+sh*.98)} 156" stroke="${mix(tc,.8)}" stroke-width="4" fill="none"/>`:'';
@@ -425,9 +430,19 @@ const OPT={
 const CLOTH=['#ffffff','#20262b','#8a949a','#1d5fa8','#8fc3e8','#17324f','#c92f1d','#f08a7a','#f0a3c4','#7a4fa3','#1f7a4a','#f2c53d','#f1ece0','#a98b62'];
 const PAL={skin:['Skin',['#fbdcc4','#f3c6a5','#e6b08a','#d69b72','#c98f68','#b1764f','#94603c','#744828','#56341f','#3d2417']],hairC:['Hair color',['#17120f','#33211a','#59382a','#87593a','#b98a4e','#e3c27a','#a5432a','#8d8d8d','#e2e2df','#d4649a']],eyes:['Eyes',['#4a2f1d','#7d5a32','#5f7a4a','#3f7da6','#73818c']],
  hatC:['Hat color',CLOTH],topC:['Top color',CLOTH],top2:['Pattern color',CLOTH],legsC:['Bottoms color',CLOTH],shoesC:['Shoe color',CLOTH]};
-const ME0={build:1,shape:0,hair:0,face:0,specs:0,hat:0,top:0,pat:0,legs:0,glove:0,skin:'#c98f68',hairC:'#33211a',eyes:'#4a2f1d',hatC:'#ffffff',topC:'#1d5fa8',top2:'#ffffff',legsC:'#f1ece0',shoesC:'#ffffff'};
+// Body sliders, 0 to 100. Older saves had build (0 to 2) and shape (0 or 1) instead
+const SLIDE={bld:['Build','Slim','Broad'],shp:['Shape','Straight','Curvy'],mus:['Muscle','Lean','Muscular']};
+const ME0={bld:50,shp:0,mus:25,build:1,shape:0,hair:0,face:0,specs:0,hat:0,top:0,pat:0,legs:0,glove:0,skin:'#c98f68',hairC:'#33211a',eyes:'#4a2f1d',hatC:'#ffffff',topC:'#1d5fa8',top2:'#ffffff',legsC:'#f1ece0',shoesC:'#ffffff'};
 Object.assign(OPT,HEAD_OPT,CLO_OPT);Object.assign(PAL,HEAD_PAL,CLO_PAL);Object.assign(ME0,HEAD_ME0,CLO_ME0);
-const okMe=o=>{const r={...ME0};if(o)for(const k in OPT)if(Number.isInteger(o[k])&&OPT[k][1][o[k]])r[k]=o[k];if(o)for(const k in PAL)if(/^#[0-9a-f]{6}$/i.test(o[k]))r[k]=o[k];return r};
+const okMe=o=>{const r={...ME0};if(o)for(const k in OPT)if(Number.isInteger(o[k])&&OPT[k][1][o[k]])r[k]=o[k];if(o)for(const k in PAL)if(/^#[0-9a-f]{6}$/i.test(o[k]))r[k]=o[k];const was={bld:[15,50,90][r.build],shp:[0,80][r.shape],mus:25};for(const k in SLIDE){const v=o?.[k];r[k]=typeof v==='number'&&v>=0&&v<=100?Math.round(v):o?was[k]:ME0[k]}return r};
+// The physique behind the drawing, from me.bld, me.shp and me.mus. up: muscle above average, lo: below it, fat: soft weight, cv: curviness (1 is the old Curvy).
+// b scales garment details; sh, wa, hp are half widths of shoulder, waist and hip; ax is the shoulder joint's distance from the neck, nw the neck's half width
+const phys=me=>{const B=me.bld,M=me.mus/100,K=[[0,.855],[15,.9],[50,1],[90,1.13],[100,1.165]],i=Math.max(1,K.findIndex(k=>k[0]>=B)),[p,q]=[K[i-1],K[i]],b=q?p[1]+(q[1]-p[1])*(B-p[0])/(q[0]-p[0]):1;
+ const up=Math.max(0,(M-.25)/.75),lo=Math.max(0,(.25-M)/.25),fat=Math.max(0,B/100-.55)*2.2*Math.max(0,1-M*1.4),cv=me.shp/80;
+ const sh=44*b+9.5*up-2.5*lo,wa=(40-7*cv)*b-3*up-1.5*lo+9*fat,hp=(38+5*cv)*b-1*up-1.5*lo+6*fat;
+ return{b,up,lo,fat,cv,sh,wa,hp,ax:36*b+(sh-44*b)*.85,nw:9+3*up-1.1*lo+1.6*fat}};
+// Half width of the arm at t (0 shoulder, 1 wrist). The wrist never changes, so the hands always fit
+const armOf=f=>t=>{const g=(m,w)=>Math.exp(-(((t-m)/w)**2)),e=Math.min(1,(1-t)/.35);return armW(t)*(1+(Math.sqrt(f.b)-1)*e)+e*(f.up*(2.6*g(.06,.13)+3.5*g(.29,.13)+2.7*g(.62,.12)+.5)-f.lo*(1.1-.3*g(.5,.1))+f.fat*2.2)};
 const mix=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
 const lin=(h,i)=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
 let uid=0;
@@ -471,25 +486,29 @@ const armPts=(p0,p2,bend)=>{const dx=p2[0]-p0[0],dy=p2[1]-p0[1],l=Math.hypot(dx,
   if(t<.5-k)q=on(p0,e,t*2);else if(t>.5+k)q=on(e,p2,t*2-1);else{const a=on(p0,e,1-2*k),b=on(e,p2,2*k),u=(t-.5+k)/(2*k);q=on(on(a,e,u),on(e,b,u),u)}P.push(q)}return P};
 const armW=t=>t<.5?8.3-4.2*t+(t<.2?0:0):t<.62?6.2+(t-.5)*3:6.56-(t-.62)*3.9;
 // a strip along the arm from a to b (0 shoulder, 1 wrist); lo and hi pick which part of its width
-const ribbon=(P,a,b,k,add=0,lo=-1,hi=1)=>{const A=[],B=[];for(let i=Math.round(a*40);i<=Math.round(b*40);i++){const p=P[i],q=P[Math.min(40,i+1)],r=P[Math.max(0,i-1)],dx=q[0]-r[0],dy=q[1]-r[1],l=Math.hypot(dx,dy)||1,w=armW(i/40)*k+add,f=v=>`${(p[0]-dy/l*w*v).toFixed(1)} ${(p[1]+dx/l*w*v).toFixed(1)}`;A.push(f(lo));B.unshift(f(hi))}return'M'+A.concat(B).join('L')+'Z'};
+// k: a scale for armW, or a function of t such as armOf(phys(me))
+const ribbon=(P,a,b,k,add=0,lo=-1,hi=1)=>{const A=[],B=[];for(let i=Math.round(a*40);i<=Math.round(b*40);i++){const p=P[i],q=P[Math.min(40,i+1)],r=P[Math.max(0,i-1)],dx=q[0]-r[0],dy=q[1]-r[1],l=Math.hypot(dx,dy)||1,w=(typeof k==='function'?k(i/40):armW(i/40)*k)+add,f=v=>`${(p[0]-dy/l*w*v).toFixed(1)} ${(p[1]+dx/l*w*v).toFixed(1)}`;A.push(f(lo));B.unshift(f(hi))}return'M'+A.concat(B).join('L')+'Z'};
 
 function golfer(c,me,only){
  const u='g'+uid++,L=CX+c.s,R=CX-c.s,bx=CX+c.b,by=c.by,hx=bx+c.lean,hy=256,hd=CX+(c.kind==='driver'?-10:c.lean>15?6:-2);
- const b=[.9,1,1.13][me.build],curvy=me.shape===1,sh=44*b,wa=(curvy?33:40)*b,hp=(curvy?43:38)*b,sk=me.skin;
- const H=headArt(me,u),K=cloArt(me,{u,CX,hd,s:c.s,L,R,b,sh,wa,hp}),at=`transform="translate(${hd} 112) scale(1.120) translate(0 -112)"`;
+ const F=phys(me),{b,sh,wa,hp,ax,nw}=F,sk=me.skin,aw=armOf(F);
+ const H=headArt(me,u),K=cloArt(me,{...F,u,CX,hd,s:c.s,L,R}),at=`transform="translate(${hd} 112) scale(1.120) translate(0 -112)"`;
  const turn=Math.atan2(hx-bx,by-hy),wrist=i=>{const[x,y]=WR[grip+1][i],X=x*2.5,Y=-y*2.5;return[hx+X*Math.cos(turn)-Y*Math.sin(turn),hy+X*Math.sin(turn)+Y*Math.cos(turn)]};
- const lead=armPts([hd+36*b,139],wrist(0),-1.5),trail=armPts([hd-36*b,144],wrist(1),11),ak=Math.sqrt(b);
- const arm=P=>`<path d="${ribbon(P,0,1,ak)}" fill="${sk}"/><path d="${ribbon(P,0,1,ak,0,-1,-.45)}" fill="#00000018"/>`;
- const v=K.sleeve,slv=(P,fill)=>{if(!v.len)return'';const e=Math.min(.93,v.len),p=v.puff||0,w=(armW(0)*ak+1.6+p).toFixed(1);
-  return`<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${w}" fill="${fill}"/><path d="${ribbon(P,0,e,ak,1.6+p)}" fill="${fill}"/><path d="${ribbon(P,.05,e,ak,1.6+p,-1,-.5)}" fill="#0000001a"/><path d="${ribbon(P,e-.05,e,ak,1.7+p)}" fill="${v.cuff||'#00000022'}"/>`};
- const sl=slv(trail,v.shade)+slv(lead,v.fill),long=v.len>.6;
+ const lead=armPts([hd+ax,139],wrist(0),-1.5),trail=armPts([hd-ax,144],wrist(1),11);
+ // muscle lines: along the arm from a to z, k across its width
+ const cut=(P,a,z,k)=>{const A=[];for(let i=Math.round(a*40);i<=Math.round(z*40);i++){const p=P[i],q=P[Math.min(40,i+1)],o=P[Math.max(0,i-1)],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,t=i/40,w=aw(t)*(k+.16*Math.sin((t-a)/(z-a)*Math.PI)*Math.sign(k));A.push(`${(p[0]-dy/l*w).toFixed(1)} ${(p[1]+dx/l*w).toFixed(1)}`)}return'M'+A.join('L')};
+ const def=(P,d,o)=>{const q=Math.max(0,F.up-.15)*o;return q?`<g fill="none" stroke-linecap="round" stroke="#000"><path d="${cut(P,.15,.43,d*.42)}" stroke-width="1.700" opacity="${(q*.34).toFixed(2)}"/><path d="${cut(P,.1,.19,-d*.4)}" stroke-width="1.500" opacity="${(q*.26).toFixed(2)}"/><path d="${cut(P,.55,.8,d*.2)}" stroke-width="1.400" opacity="${(q*.26).toFixed(2)}"/><path d="${cut(P,.2,.4,-d*.25)}" stroke="#fff" stroke-width="3.500" opacity="${(q*.2).toFixed(2)}"/></g>`:''};
+ const arm=(P,d)=>`<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${aw(0).toFixed(1)}" fill="${sk}"/><path d="${ribbon(P,0,1,aw)}" fill="${sk}"/><path d="${ribbon(P,0,1,aw,0,-1,-.45)}" fill="#00000018"/>${def(P,d,1)}`;
+ const v=K.sleeve,slv=(P,fill,d)=>{if(!v.len)return'';const e=Math.min(.93,v.len),p=v.puff||0,w=(aw(0)+1.6+p).toFixed(1);
+  return`<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${w}" fill="${fill}"/><path d="${ribbon(P,0,e,aw,1.6+p)}" fill="${fill}"/><path d="${ribbon(P,.05,e,aw,1.6+p,-1,-.5)}" fill="#0000001a"/><path d="${ribbon(P,e-.05,e,aw,1.7+p)}" fill="${v.cuff||'#00000022'}"/>${p<1.2?def(P,d,v.len>.6?.6:.45):''}`};
+ const sl=slv(trail,v.shade,-1)+slv(lead,v.fill,1),long=v.len>.6;
  const im=n=>`<image href="${HF[grip+1][n]}" width="256" height="368"${n===1?` filter="url(#${u}h)"`:''}/>`;
  const fists=`${tint(me,u+'h','#efb795')}<g transform="rotate(${(turn*57.3).toFixed(1)} ${hx} ${hy}) translate(${hx-20} ${hy-27.5}) scale(.15625)">${im(0)}${im(1)}${me.glove?im(2):''}</g>`;
- const neck=`<path d="M${hd-9} 96h18v22q-9 10-18 0z" fill="${mix(sk,.82)}"/>`;
+ const neck=`<path d="M${hd-nw+.6} 96H${hd+nw-.6}Q${hd+nw} 108 ${hd+nw+2*F.up} 118Q${hd} 128 ${hd-nw-2*F.up} 118Q${hd-nw} 108 ${hd-nw+.6} 96Z" fill="${mix(sk,.82)}"/>${F.up>.3?`<path d="M${hd-nw+2} 104L${hd-3} 120M${hd+nw-2} 104L${hd+3} 120" stroke="#000" opacity="${(F.up*.2).toFixed(2)}" stroke-width="1.300"/>`:''}`;
  const body=K.legs+K.shoes+neck+K.torso+K.collar;
- if(only)return body+arm(trail)+arm(lead)+sl;
+ if(only)return body+arm(trail,-1)+arm(lead,1)+sl;
  return`<ellipse cx="${CX}" cy="390" rx="${c.s+44}" ry="9" fill="#0003"/>${H.back?`<g ${at}>${H.back}</g>`:''}${body}${H.locks?`<g ${at}>${H.locks}</g>`:''}<g ${at}>${H.head}</g>
- <path d="M${hx} ${hy+6}L${bx-6} ${by-6}" stroke="#39444a" stroke-width="4"/>${arm(trail)}${arm(lead)}${long?'':sl}${fists}${long?sl:''}${head(c.kind==='shot'?'wedge':c.kind,bx,by)}<circle cx="${bx+4}" cy="${by}" r="6.5" fill="#fff" stroke="#2a3439"/>`}
+ <path d="M${hx} ${hy+6}L${bx-6} ${by-6}" stroke="#39444a" stroke-width="4"/>${arm(trail,-1)}${arm(lead,1)}${long?'':sl}${fists}${long?sl:''}${head(c.kind==='shot'?'wedge':c.kind,bx,by)}<circle cx="${bx+4}" cy="${by}" r="6.5" fill="#fff" stroke="#2a3439"/>`}
 
 function stage(){
  const c=cur(),m=x=>lefty()?400-x:x,L=CX+c.s,R=CX-c.s,bx=CX+c.b;
@@ -541,25 +560,27 @@ function render(){const c=cur(),k=key(c),[use,st,ball,hands,tips,miss]=T[c.id].s
 
 function pickClub(id){if(!C.some(c=>c.id===id))return;keep();sel=id;const c=cur();render();const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').clientWidth/2+b.offsetWidth/2}
 // ---- Golfer maker: one tab at a time, every choice shown as a picture on your own golfer ----
-const TABS=[['Body',['skin','build','shape','extra']],['Hair',['hairC','hair','sides']],['Beard',['face','beardC2','beardC']],['Face',['eyes','shapeF','brows','nose','mouth']],['Hats',['hatC','hat']],['Extras',['specs','specsC','ear','glove']],['Top',['topC','top','pat','top2']],['Bottoms',['legsC','legs','patL','legs2','belt','beltC']],['Shoes',['shoesC','shoes','shoes2','socks','sockC']]];
+const TABS=[['Body',['skin','bld','shp','mus','extra']],['Hair',['hairC','hair','sides']],['Beard',['face','beardC2','beardC']],['Face',['eyes','shapeF','brows','nose','mouth']],['Hats',['hatC','hat']],['Extras',['specs','specsC','ear','glove']],['Top',['topC','top','pat','top2']],['Bottoms',['legsC','legs','patL','legs2','belt','beltC']],['Shoes',['shoesC','shoes','shoes2','socks','sockC']]];
 const HEADK=new Set(['hair','sides','face','extra','shapeF','hat','specs','ear']),ZOOM=new Set(['brows','nose','mouth']);
 let tab=0;
 const needs=(k,me)=>!((k==='top2'&&!me.pat&&!['Rain jacket','Bowling shirt','Long sleeve tee'].includes(OPT.top[1][me.top]))||((k==='socks'||k==='sockC')&&['Pants','Joggers','Leggings'].includes(OPT.legs[1][me.legs]))||(k==='hairC'&&me.hair===9&&(!me.face||me.beardC2))||(k==='legs2'&&!me.patL)||(k==='hatC'&&me.hat===4)||(k==='beardC'&&!me.beardC2)||(k==='specsC'&&!me.specs)||(k==='beltC'&&me.belt===1)||(k==='beardC2'&&!me.face));
 function tile(k,i){const me={...S.me,[k]:i};if(k==='hair'||k==='sides'||k==='shapeF'||k==='extra'||k==='brows')me.hat=4;if(ZOOM.has(k)||k==='extra')me.specs=0;
  const flip=lefty()?'transform="scale(-1 1)"':'';
  if(HEADK.has(k)||ZOOM.has(k)){const h=headArt(me,'t'+uid++),z=ZOOM.has(k)?'-20 68 40 40':k==='hair'?'-44 34 88 88':'-35 38 70 74';return`<svg viewBox="${z}" aria-hidden="true"><g ${flip}>${h.back}<path d="M-8 96h16v30h-16z" fill="${mix(me.skin,.82)}"/>${h.locks}${h.head}</g></svg>`}
- const V={top:'136 108 126 132',pat:'136 108 126 132',build:'120 108 160 285',shape:'120 108 160 285',legs:'130 218 140 176',patL:'130 218 140 176',belt:'150 200 100 50',shoes:'132 340 136 58',socks:'132 300 136 98'}[k];if(!V)return'';
+ const V={top:'136 108 126 132',pat:'136 108 126 132',legs:'130 218 140 176',patL:'130 218 140 176',belt:'150 200 100 50',shoes:'132 340 136 58',socks:'132 300 136 98'}[k];if(!V)return'';
  const f=lefty()?'transform="translate(400 0) scale(-1 1)"':'';return`<svg viewBox="${V}" aria-hidden="true"><g ${f}>${golfer(C.find(c=>c.id==='7i'),me,1)}</g></svg>`}
 const colorRow=(k,me)=>{const p=PAL[k];return`<div class="row"><b>${p[0]}</b><div class="sw">${p[1].map(h=>`<button type="button" data-k="${k}" data-c="${h}" style="background:${h}" aria-label="${p[0]} ${h}" aria-pressed="${me[k]===h}"></button>`).join('')}<label class="any" title="Any color"><input type="color" id="c-${k}" data-k="${k}" value="${me[k]}" aria-label="${p[0]}, any color">Any</label></div></div>`};
+const slideRow=(k,me)=>{const[l,a,z]=SLIDE[k];return`<div class="row"><b>${l}</b><input class="sl" type="range" id="s-${k}" data-k="${k}" min="0" max="100" value="${me[k]}" aria-label="${l}, ${a} to ${z}" style="--v:${me[k]}%"><div class="ends"><span>${a}</span><span>${z}</span></div></div>`};
 const pickRow=(k,me)=>{const[l,a]=OPT[k];return`<div class="row"><b>${l}</b><div class="tiles">${a.map((n,i)=>{const t=tile(k,i);return`<button type="button" data-k="${k}" data-i="${i}" class="${t?'':'txt'}" aria-pressed="${me[k]===i}">${t}<span>${n}</span></button>`}).join('')}</div></div>`};
 function mkPrev(){const c=cur(),hd=CX+(c.kind==='driver'?-10:c.lean>15?6:-2),near=tab>0&&tab<6;$('mkp').innerHTML=`<svg viewBox="${near?`${(lefty()?400-hd:hd)-62} 26 124 112`:'70 28 260 404'}" role="img" aria-label="Your golfer"><g ${lefty()?'transform="translate(400 0) scale(-1 1)"':''}>${golfer(c,S.me)}</g></svg>`}
 function mk(){const me=S.me,y=$('mkb').scrollTop;mkPrev();$('mkt').innerHTML=TABS.map(([n],i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tab}">${n}</button>`).join('');
- $('mkb').innerHTML=TABS[tab][1].filter(k=>(OPT[k]||PAL[k])&&needs(k,me)).map(k=>OPT[k]?pickRow(k,me):colorRow(k,me)).join('');$('mkb').scrollTop=y}
+ $('mkb').innerHTML=TABS[tab][1].filter(k=>(OPT[k]||PAL[k]||SLIDE[k])&&needs(k,me)).map(k=>SLIDE[k]?slideRow(k,me):OPT[k]?pickRow(k,me):colorRow(k,me)).join('');$('mkb').scrollTop=y}
 const setMe=o=>{S={...S,me:okMe({...S.me,...o})};mk();if(live)save('settings')};
 $('mkt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('mkt').scrollLeft;tab=+b.dataset.t;$('mkb').scrollTop=0;mk();$('mkt').scrollLeft=x;$('mkt').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})};
 $('mkb').onclick=e=>{const b=e.target.closest('button');if(b)setMe({[b.dataset.k]:b.dataset.c||+b.dataset.i})};
-$('mkb').addEventListener('input',e=>{if(e.target.type==='color'){S={...S,me:okMe({...S.me,[e.target.dataset.k]:e.target.value})};mkPrev()}});
-$('mkb').addEventListener('change',e=>{if(e.target.type==='color')setMe({[e.target.dataset.k]:e.target.value})});
+// sliders redraw only the preview, so the one being dragged is never replaced
+$('mkb').addEventListener('input',e=>{if(e.target.type==='range'){const v=+e.target.value;e.target.style.setProperty('--v',v+'%');S={...S,me:okMe({...S.me,[e.target.dataset.k]:v})};mkPrev();return}if(e.target.type==='color'){S={...S,me:okMe({...S.me,[e.target.dataset.k]:e.target.value})};mkPrev()}});
+$('mkb').addEventListener('change',e=>{if(e.target.type==='range'){if(live)save('settings');return}if(e.target.type==='color')setMe({[e.target.dataset.k]:e.target.value})});
 $('mkOpen').onclick=()=>{$('mk').showModal();mk()};$('mkDone').onclick=()=>$('mk').close();$('mk').addEventListener('close',render);
 $('mkReset').onclick=()=>setMe(ME0);
 const go=id=>{if(location.hash.slice(1)!==id)location.hash=id;pickClub(id)};
