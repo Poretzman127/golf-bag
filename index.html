@@ -44,7 +44,7 @@ body.locked{overflow:hidden}body.locked>header,body.locked>nav,body.locked>main{
 <nav aria-label="Clubs and shots"><div id="chips"></div><div id="gripBar"><div class="seg" id="gripS" role="group" aria-label="Grip"></div></div></nav>
 
 <style>
-#top{display:grid;grid-template-columns:minmax(0,1fr)}#stage{background:linear-gradient(var(--sky) 0 46%,var(--turf) 46% 100%)}#figW{position:relative;max-width:520px;margin:auto}#fig text.big{font:700 40px 'Barlow Condensed','Arial Narrow',sans-serif}#fig text.big.lng{font-size:27px}#labOpen{position:absolute;right:10px;bottom:10px;min-height:44px;padding:6px 18px;border:0;border-radius:8px;background:light-dark(#c92f1d,#ff7a63);color:light-dark(#fff,#23100b);font-weight:600}
+#top{display:grid;grid-template-columns:minmax(0,1fr)}#stage{background:linear-gradient(var(--sky) 0 var(--hz,46%),var(--turf) var(--hz,46%) 100%)}#figW{position:relative;max-width:520px;margin:auto}#fig text.big{font:700 40px 'Barlow Condensed','Arial Narrow',sans-serif}#fig text.big.lng{font-size:27px}#labOpen{position:absolute;right:10px;bottom:10px;min-height:44px;padding:6px 18px;border:0;border-radius:8px;background:light-dark(#c92f1d,#ff7a63);color:light-dark(#fff,#23100b);font-weight:600}
 #mkOpen{position:absolute;left:10px;bottom:10px;min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#10271a;font-weight:600}
 #info{padding:20px 16px 28px;display:grid;gap:18px;align-content:start}
 #name{font-size:46px}#use{margin-top:6px}
@@ -108,7 +108,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 <dialog id="prof" aria-labelledby="profT"><form id="profF" novalidate><h2 id="profT">Your profile</h2><p id="profI"></p>
 <label for="hcp">Handicap<input id="hcp" type="number" inputmode="decimal" min="0" max="54" step="0.1" placeholder="0 to 54"></label>
 <div id="profSet" style="display:grid;gap:16px"><label for="who">Compare me with<select id="who"><option value="">Choose one</option><option value="M">Men's averages</option><option value="W">Women's averages</option></select></label><label for="hand">I play<select id="hand"><option value="">Choose one</option><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label></div>
-<dl id="profFix"><dt>Compared with</dt><dd id="profWho"></dd><dt>Plays</dt><dd id="profHand"></dd></dl>
+<div id="profBody" style="display:grid;gap:16px"><fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-weight:600;padding:0;margin-bottom:6px">Height</legend><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label for="htF">Feet<input id="htF" type="number" inputmode="numeric" min="4" max="7" step="1"></label><label for="htI">Inches<input id="htI" type="number" inputmode="decimal" min="0" max="11.5" step="0.5"></label></div></fieldset><label for="wt">Weight in pounds<input id="wt" type="number" inputmode="decimal" min="50" max="500" step="1"></label></div>
+<dl id="profFix"><dt>Compared with</dt><dd id="profWho"></dd><dt>Plays</dt><dd id="profHand"></dd><dt class="bd">Height</dt><dd class="bd" id="profHt"></dd><dt class="bd">Weight</dt><dd class="bd" id="profWt"></dd></dl>
 <div id="profMsg" role="alert"></div><button class="btn" id="profGo">Save</button></form></dialog>
 <style>
 #lab{width:min(1000px,100vw);max-width:none;height:100dvh;max-height:none;margin:auto;padding:0;border:0;background:var(--bg);color:var(--ink)}#lab[open]{display:block;overflow-y:auto}#lab::backdrop{background:#000a}
@@ -117,6 +118,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 .pick{display:grid;gap:8px;padding:10px 16px}.pick>div{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.5fr);gap:8px;align-items:center}.pick>div[hidden]{display:none}.pick i{margin:0!important}.pick select{width:100%;padding-inline:8px}.pick .seg button{padding:6px 2px;font-size:15px}
 #labStage{position:sticky;top:0;z-index:3;background:var(--bg)}#labV{position:relative}#labC{display:block;width:100%;height:min(42dvh,520px);touch-action:pan-y;cursor:grab;background:#bfe3ee}
 #labTags span{position:absolute;top:0;margin:8px;padding:3px 10px;border-radius:7px;background:#ffffffe6;color:#10271a;font-weight:600;font-size:14px}
+#labV.duo #labC{height:min(42dvh,520px)}#labV.duo.duo2 #labC{height:min(64dvh,760px)}#labStage:has(.duo2){position:static}#labTags em{position:absolute;font-size:13px;font-weight:600;font-style:normal;margin:6px;padding:2px 8px;border-radius:6px;background:#10271ab3;color:#fff}#labTags u{position:absolute;background:#fff}#labTwo{display:grid;gap:6px;padding:0 16px 8px}#labTwo[hidden]{display:none}
 #labKey{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:7px;background:#ffffffe6;color:#10271a;font-size:14px}
 .chipsx{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}.chipsx button{flex:none;min-height:44px;padding:4px 13px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}.chipsx button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#23100b)}
 .play{display:flex;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}.play input{flex:1;accent-color:var(--red);padding:0;border:0;background:none}.play .btn{min-width:84px}
@@ -132,7 +134,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 <div id="labB"><i style="background:#ff5fae"></i><select id="lab-b-club" aria-label="Second swing club"></select><div class="seg" id="lab-b-grip" role="group" aria-label="Second swing grip"><button type="button" data-v="0">Weak</button><button type="button" data-v="1">Neutral</button><button type="button" data-v="2">Strong</button></div></div></div>
 <div id="labStage"><div id="labV"><canvas id="labC" aria-label="3D swing. Drag to look around, pinch to zoom."></canvas><div id="labTags"></div><p id="labKey" hidden>White arrow: where the face points. Colored arrow: club path.</p></div>
 <div class="play"><button type="button" class="btn" id="labPlay">Play</button><input id="labT" type="range" min="0" max="1000" value="0" aria-label="Swing position"></div></div>
-<div class="chipsx" id="labView" role="group" aria-label="Camera"><button type="button" data-v="face">Face on</button><button type="button" data-v="dtl">Down the line</button><button type="button" data-v="above">From above</button><button type="button" data-v="impact">Impact</button><button type="button" data-v="flight">Ball flight</button></div>
+<div class="chipsx" id="labView" role="group" aria-label="Camera"><button type="button" data-v="duo">Two angles</button><button type="button" data-v="face">Face on</button><button type="button" data-v="back">From behind</button><button type="button" data-v="dtl">Down the line</button><button type="button" data-v="above">From above</button><button type="button" data-v="impact">Impact</button><button type="button" data-v="flight">Ball flight</button></div>
+<div id="labTwo" hidden><b>Second angle</b><div class="seg" id="labSec" role="group" aria-label="Second angle"><button type="button" data-v="back">From behind</button><button type="button" data-v="dtl">Down the line</button></div></div>
 <div class="chipsx" id="labPh" role="group" aria-label="Jump to"></div>
 <div style="display:grid;gap:8px;padding:4px 16px"><div class="seg" id="labMode" role="group" aria-label="Compare"><button type="button" data-v="side">Side by side</button><button type="button" data-v="over">Overlay</button><button type="button" data-v="solo">Just one</button></div>
 <div class="seg" id="labSpd" role="group" aria-label="Speed"><button type="button" data-v="1">Full</button><button type="button" data-v="0.5">½</button><button type="button" data-v="0.25">¼</button><button type="button" data-v="0.1">⅒</button></div></div>
@@ -529,10 +532,13 @@ const armW=t=>t<.5?8.3-4.2*t+(t<.2?0:0):t<.62?6.2+(t-.5)*3:6.56-(t-.62)*3.9;
 // k: a scale for armW, or a function of t such as armOf(phys(me))
 const ribbon=(P,a,b,k,add=0,lo=-1,hi=1)=>{const A=[],B=[];for(let i=Math.round(a*40);i<=Math.round(b*40);i++){const p=P[i],q=P[Math.min(40,i+1)],r=P[Math.max(0,i-1)],dx=q[0]-r[0],dy=q[1]-r[1],l=Math.hypot(dx,dy)||1,w=(typeof k==='function'?k(i/40):armW(i/40)*k)+add,f=v=>`${(p[0]-dy/l*w*v).toFixed(1)} ${(p[1]+dx/l*w*v).toFixed(1)}`;A.push(f(lo));B.unshift(f(hi))}return'M'+A.concat(B).join('L')+'Z'};
 
-function golfer(c,me,only){
- const u='g'+uid++,L=CX+c.s,R=CX-c.s,bx=CX+c.b,by=c.by,hx=bx+c.lean,hy=256,hd=CX+(c.kind==='driver'?-10:c.lean>15?6:-2);
+// How tall you are next to the 5 ft 10 golfer everything was drawn for
+const tall=()=>S.ht?Math.min(1.3,Math.max(.68,S.ht/70)):1,GY=390,headroom=()=>Math.max(0,Math.round(362*tall()-372));
+// k scales the body up from the ground. The club, ball and flag keep their real size, and the hands sit where that club puts them
+function golfer(c,me,only,k=1){
+ const u='g'+uid++,L=CX+c.s,R=CX-c.s,kc=1+(k-1)*.45,bx=CX+c.b,by=GY+(c.by-GY)/k,hx=bx+c.lean,hy=by-(c.by-256)*kc/k,hd=CX+(c.kind==='driver'?-10:c.lean>15?6:-2);
  const F=phys(me),{b,sh,wa,hp,ax,nw}=F,sk=me.skin,aw=armOf(F);
- const H=headArt(me,u),K=cloArt(me,{...F,u,CX,hd,s:c.s,L,R}),at=`transform="translate(${hd} 112) scale(1.120) translate(0 -112)"`;
+ const H=headArt(me,u),K=cloArt(me,{...F,u,CX,hd,s:c.s,L,R}),at=`transform="translate(${hd} 112) scale(${(1.12/Math.sqrt(k)).toFixed(3)}) translate(0 -112)"`;
  const turn=Math.atan2(hx-bx,by-hy),wrist=i=>{const[x,y]=WR[grip+1][i],X=x*2.5,Y=-y*2.5;return[hx+X*Math.cos(turn)-Y*Math.sin(turn),hy+X*Math.sin(turn)+Y*Math.cos(turn)]};
  const lead=armPts([hd+ax,139],wrist(0),-1.5),trail=armPts([hd-ax,144],wrist(1),11);
  // muscle lines: along the arm from a to z, k across its width
@@ -547,22 +553,23 @@ function golfer(c,me,only){
  const neck=`<path d="M${hd-nw+.6} 96H${hd+nw-.6}Q${hd+nw} 108 ${hd+nw+2*F.up} 118Q${hd} 128 ${hd-nw-2*F.up} 118Q${hd-nw} 108 ${hd-nw+.6} 96Z" fill="${mix(sk,.82)}"/>${F.up>.3?`<path d="M${hd-nw+2} 104L${hd-3} 120M${hd+nw-2} 104L${hd+3} 120" stroke="#000" opacity="${(F.up*.2).toFixed(2)}" stroke-width="1.300"/>`:''}`;
  const body=K.legs+K.shoes+neck+K.torso+K.collar;
  if(only)return body+arm(trail,-1)+arm(lead,1)+sl;
- return`<ellipse cx="${CX}" cy="390" rx="${c.s+44}" ry="9" fill="#0003"/>${H.back?`<g ${at}>${H.back}</g>`:''}${body}${H.locks?`<g ${at}>${H.locks}</g>`:''}<g ${at}>${H.head}</g>
- <path d="M${hx} ${hy+6}L${bx-6} ${by-6}" stroke="#39444a" stroke-width="4"/>${arm(trail,-1)}${arm(lead,1)}${long?'':sl}${fists}${long?sl:''}${head(c.kind==='shot'?'wedge':c.kind,bx,by)}<circle cx="${bx+4}" cy="${by}" r="6.5" fill="#fff" stroke="#2a3439"/>`}
+ const X=CX+c.b*k;return`<g transform="translate(${CX} ${GY}) scale(${k.toFixed(4)}) translate(${-CX} ${-GY})"><ellipse cx="${CX}" cy="390" rx="${c.s+44}" ry="9" fill="#0003"/>${H.back?`<g ${at}>${H.back}</g>`:''}${body}${H.locks?`<g ${at}>${H.locks}</g>`:''}<g ${at}>${H.head}</g>
+ <path d="M${hx} ${hy+6}L${bx-6/k} ${by-6/k}" stroke="#39444a" stroke-width="${4/k}"/>${arm(trail,-1)}${arm(lead,1)}${long?'':sl}${fists}${long?sl:''}</g>${head(c.kind==='shot'?'wedge':c.kind,X,c.by)}<circle cx="${X+4}" cy="${c.by}" r="6.5" fill="#fff" stroke="#2a3439"/>`}
 
 function stage(){
- const c=cur(),m=x=>lefty()?400-x:x,L=CX+c.s,R=CX-c.s,bx=CX+c.b;
+ const c=cur(),m=x=>lefty()?400-x:x,k=tall(),up=headroom(),L=CX+c.s*k,R=CX-c.s*k,bx=CX+c.b*k;
  const foot=(x,d)=>`<g transform="translate(${x} 478) rotate(${-d*(d>0?20:8)})"><path d="M-10 0Q-10-10 0-10T10 0Q9 18 13 34Q14 54 0 55T-13 34Q-9 18-10 0Z" fill="${S.me.shoesC}" stroke="${S.me.shoesC==='#20262b'?'#fff':'#2a3439'}" stroke-width="1.5"/></g>`;
  const t=(x,y,s,a='middle')=>`<text x="${m(x)}" y="${y}" text-anchor="${a}" fill="#fff">${s}</text>`;
  
- $('fig').innerHTML=`<svg viewBox="0 0 400 590" role="img" aria-label="${c.name} setup seen from in front of the golfer, with feet and ball seen from above">
- <path d="M0 262Q90 236 190 258T400 246V300H0Z" fill="var(--turf2)"/><rect y="290" width="400" height="300" fill="var(--turf)"/><path d="M0 446H400V590H0Z" fill="var(--turf2)"/>
+ $('stage').style.setProperty('--hz',(100*(271+up)/(590+up)).toFixed(1)+'%');
+ $('fig').innerHTML=`<svg viewBox="0 ${-up} 400 ${590+up}" role="img" aria-label="${c.name} setup seen from in front of the golfer, with feet and ball seen from above">
+ <rect y="${-up}" width="400" height="${300+up}" fill="var(--sky)"/> <path d="M0 262Q90 236 190 258T400 246V300H0Z" fill="var(--turf2)"/><rect y="290" width="400" height="300" fill="var(--turf)"/><path d="M0 446H400V590H0Z" fill="var(--turf2)"/>
  <g ${lefty()?'transform="translate(400 0) scale(-1 1)"':''}><path d="M356 262V180" stroke="#f4f4ee" stroke-width="2"/><path d="M356 180l-28 10l28 12z" fill="#e2412e"/>
- ${golfer(c,S.me)}
+ ${golfer(c,S.me,0,k)}
  <path d="M${bx+4} ${c.by+12}V548" stroke="#ffd23f" stroke-width="2" stroke-dasharray="5 5"/>${foot(R,-1)}${foot(L,1)}<circle cx="${bx+4}" cy="556" r="8" fill="#fff" stroke="#2a3439"/>
  <path d="M310 440H384m-10-7l10 7l-10 7" stroke="#fff" stroke-width="2.5" fill="none"/></g>
- <g transform="translate(12 14)"><rect width="112" height="146" rx="10" fill="#f4f8f3"/><svg x="6" y="4" width="100" height="116" viewBox="0 0 520 600">${handPic(S.me)}</svg><text x="56" y="137" text-anchor="middle" fill="#10271a">${G[grip][0]} grip</text></g>
- ${c.kind==='putter'?'':`<g transform="translate(276 14)" text-anchor="middle"><rect width="112" height="146" rx="10" fill="#f4f8f3"/><path d="M12 73H100" stroke="#cfdcd2"/><text id="benchL" x="56" y="23" fill="#10271a"></text><text id="bench" class="big" x="56" y="61" fill="#10271a"></text><text id="mineL" x="56" y="94" fill="#10271a"></text><text id="mine" class="big" x="56" y="133" fill="#c92f1d"></text></g>`}
+ <g transform="translate(12 ${14-up})"><rect width="112" height="146" rx="10" fill="#f4f8f3"/><svg x="6" y="4" width="100" height="116" viewBox="0 0 520 600">${handPic(S.me)}</svg><text x="56" y="137" text-anchor="middle" fill="#10271a">${G[grip][0]} grip</text></g>
+ ${c.kind==='putter'?'':`<g transform="translate(276 ${14-up})" text-anchor="middle"><rect width="112" height="146" rx="10" fill="#f4f8f3"/><path d="M12 73H100" stroke="#cfdcd2"/><text id="benchL" x="56" y="23" fill="#10271a"></text><text id="bench" class="big" x="56" y="61" fill="#10271a"></text><text id="mineL" x="56" y="94" fill="#10271a"></text><text id="mine" class="big" x="56" y="133" fill="#c92f1d"></text></g>`}
  ${t(348,430,'Target')}${t(L+58,496,'Lead foot')}${t(L+58,514,c.wt+'%')}${t(R-58,496,'Trail foot')}${t(R-58,514,(100-c.wt)+'%')}${t(bx+22,561,'Ball',lefty()?'end':'start')}</svg>`}
 
 // Knuckle positions (index to ring finger) and where the thumb crease starts, in image pixels
@@ -612,7 +619,7 @@ function tile(k,i){const me={...S.me,[k]:i};if(k==='hair'||k==='sides'||k==='sha
 const colorRow=(k,me)=>{const p=PAL[k];return`<div class="row"><b>${p[0]}</b><div class="sw">${p[1].map(h=>`<button type="button" data-k="${k}" data-c="${h}" style="background:${h}" aria-label="${p[0]} ${h}" aria-pressed="${me[k]===h}"></button>`).join('')}<label class="any" title="Any color"><input type="color" id="c-${k}" data-k="${k}" value="${me[k]}" aria-label="${p[0]}, any color">Any</label></div></div>`};
 const slideRow=(k,me)=>{const[l,a,z]=SLIDE[k];return`<div class="row"><b>${l}</b><input class="sl" type="range" id="s-${k}" data-k="${k}" min="0" max="100" value="${me[k]}" aria-label="${l}, ${a} to ${z}" style="--v:${me[k]}%"><div class="ends"><span>${a}</span><span>${z}</span></div></div>`};
 const pickRow=(k,me)=>{const[l,a]=OPT[k];return`<div class="row"><b>${l}</b><div class="tiles">${a.map((n,i)=>{const t=tile(k,i);return`<button type="button" data-k="${k}" data-i="${i}" class="${t?'':'txt'}" aria-pressed="${me[k]===i}">${t}<span>${n}</span></button>`}).join('')}</div></div>`};
-function mkPrev(){const c=cur(),hd=CX+(c.kind==='driver'?-10:c.lean>15?6:-2),near=tab>0&&tab<6;$('mkp').innerHTML=`<svg viewBox="${near?`${(lefty()?400-hd:hd)-62} 26 124 112`:'70 28 260 404'}" role="img" aria-label="Your golfer"><g ${lefty()?'transform="translate(400 0) scale(-1 1)"':''}>${golfer(c,S.me)}</g></svg>`}
+function mkPrev(){const c=cur(),hd=CX+(c.kind==='driver'?-10:c.lean>15?6:-2),near=tab>0&&tab<6,up=headroom();$('mkp').innerHTML=`<svg viewBox="${near?`${(lefty()?400-hd:hd)-62} 26 124 112`:`70 ${28-up} 260 ${404+up}`}" role="img" aria-label="Your golfer"><g ${lefty()?'transform="translate(400 0) scale(-1 1)"':''}>${golfer(c,S.me,0,near?1:tall())}</g></svg>`}
 function mk(){const me=S.me,y=$('mkb').scrollTop;mkPrev();$('mkt').innerHTML=TABS.map(([n],i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tab}">${n}</button>`).join('');
  $('mkb').innerHTML=TABS[tab][1].filter(k=>(OPT[k]||PAL[k]||SLIDE[k])&&needs(k,me)).map(k=>SLIDE[k]?slideRow(k,me):OPT[k]?pickRow(k,me):colorRow(k,me)).join('');$('mkb').scrollTop=y}
 const setMe=o=>{S={...S,me:okMe({...S.me,...o})};mk();if(live)save('settings')};
@@ -624,7 +631,7 @@ $('mkb').addEventListener('change',e=>{if(e.target.type==='range'){if(live)save(
 $('mkOpen').onclick=()=>{$('mk').showModal();mk()};$('mkDone').onclick=()=>$('mk').close();$('mk').addEventListener('close',render);
 $('mkReset').onclick=()=>setMe(ME0);
 // ---- Swing lab: the 3D files load the first time it opens ----
-window.GolfBag={S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,rl,lefty,bench:id=>bench(id)?.y||100,mine:(id,g)=>byGrip(id,GK[g])||all(id)};
+window.GolfBag={S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,tall,rl,lefty,bench:id=>bench(id)?.y||100,mine:(id,g)=>byGrip(id,GK[g])||all(id)};
 const need=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(f))};document.head.append(e)});let labUp=null;
 const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js')})().catch(e=>{labUp=null;throw e}));
 $('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
@@ -646,14 +653,19 @@ $('pin').oninput=lad;
 const hc=()=>{const v=$('hcp').value,n=Math.round(+v*10)/10;return v!==''&&n>=0&&n<=54?n:null};
 // The profile: asked once, then only the handicap can change
 let isSet=false;
-const profile=()=>{const d=$('prof');$('profSet').hidden=isSet;$('profFix').hidden=!isSet;$('profT').textContent=isSet?'Your profile':'Set up your profile';$('profI').textContent=isSet?'Update your handicap whenever it moves.':"You can change your handicap any time. The other two stay set, so pick what fits you.";
- $('hcp').value=isSet?S.hcp:'';$('who').value=$('hand').value='';$('profWho').textContent=S.who==='M'?"Men's averages":"Women's averages";$('profHand').textContent=lefty()?'Left-handed':'Right-handed';$('profMsg').textContent='';if(!d.open)d.showModal()};
-const settle=ok=>{isSet=isSet||ok;if(!isSet){if(!$('prof').open)profile()}else if($('prof').open&&!$('profSet').hidden)$('prof').close()};
-$('profOpen').onclick=()=>{if(live)profile()};$('prof').addEventListener('cancel',e=>{if(!isSet)e.preventDefault()});$('prof').onclick=e=>{if(isSet&&e.target===$('prof'))$('prof').close()};
-$('profF').onsubmit=e=>{e.preventDefault();const n=hc();if(n===null){$('profMsg').textContent='Enter a handicap from 0 to 54.';return}if(!isSet&&(!$('who').value||!$('hand').value)){$('profMsg').textContent='Pick one for each question.';return}
- S={...S,hcp:n,...(isSet?{}:{who:$('who').value,hand:$('hand').value}),set:true};isSet=true;$('prof').close();render();if(live)save('settings')};
+const body=()=>!!(S.ht&&S.wt),ready=()=>isSet&&body(),numIn=(i,a,b)=>{const v=$(i).value.trim(),n=+v;return v!==''&&n>=a&&n<=b?n:null};
+const profile=()=>{const d=$('prof');$('profSet').hidden=isSet;$('profBody').hidden=body();$('profFix').hidden=!isSet;for(const e of d.querySelectorAll('.bd'))e.hidden=!body();
+ $('profT').textContent=ready()?'Your profile':isSet?'Add your height and weight':'Set up your profile';$('profI').textContent=ready()?'Update your handicap whenever it moves.':isSet?'Your golfer will match your height. These stay set, so check them before you save.':'You can change your handicap any time. The rest stays set, so check it before you save.';
+ $('hcp').value=isSet?S.hcp:'';for(const k of['who','hand','htF','htI','wt'])$(k).value='';$('profWho').textContent=S.who==='M'?"Men's averages":"Women's averages";$('profHand').textContent=lefty()?'Left-handed':'Right-handed';
+ if(body()){$('profHt').textContent=`${Math.floor(S.ht/12)} ft ${S.ht%12} in`;$('profWt').textContent=S.wt+' lb'}$('profMsg').textContent='';if(!d.open)d.showModal()};
+const settle=ok=>{isSet=isSet||ok;const d=$('prof');if(!ready()){if(!d.open)profile()}else if(d.open&&(!$('profSet').hidden||!$('profBody').hidden))d.close()};
+$('profOpen').onclick=()=>{if(live)profile()};$('prof').addEventListener('cancel',e=>{if(!ready())e.preventDefault()});$('prof').onclick=e=>{if(ready()&&e.target===$('prof'))$('prof').close()};
+$('profF').onsubmit=e=>{e.preventDefault();const bad=t=>{$('profMsg').textContent=t},n=hc(),o={};if(n===null)return bad('Enter a handicap from 0 to 54.');
+ if(!isSet){if(!$('who').value||!$('hand').value)return bad('Pick one for each question.');o.who=$('who').value;o.hand=$('hand').value}
+ if(!body()){const f=numIn('htF',4,7),i=$('htI').value.trim()===''?0:numIn('htI',0,11.5),w=numIn('wt',50,500);if(f===null||!Number.isInteger(f)||i===null)return bad('Enter your height, such as 5 feet 10 inches.');if(w===null)return bad('Enter your weight in pounds, from 50 to 500.');o.ht=f*12+Math.round(i*2)/2;o.wt=Math.round(w)}
+ S={...S,...o,hcp:n,set:true};isSet=true;$('prof').close();render();if(live)save('settings')};
 // Older saves kept the handicap inside who, such as M15
-const okSet=s=>{const m=s&&/^([MW])(\d*)$/.exec(s.who);if(!m)return null;const h=m[2]?+m[2]:+s.hcp;return{who:m[1],hcp:h>=0&&h<=54?h:15,hand:s.hand==='L'?'L':'R',me:okMe(s.me),...(s.set===true?{set:true}:{})}};
+const okSet=s=>{const m=s&&/^([MW])(\d*)$/.exec(s.who);if(!m)return null;const h=m[2]?+m[2]:+s.hcp;return{who:m[1],hcp:h>=0&&h<=54?h:15,hand:s.hand==='L'?'L':'R',me:okMe(s.me),...(s.set===true?{set:true}:{}),...(s.ht>=48&&s.ht<=96&&s.wt>=50&&s.wt<=500?{ht:+s.ht,wt:+s.wt}:{})}};
 const say=t=>$('stat').textContent=t;
 // Logins for the GitHub copy. To add someone, add their name and the SHA-256 of "golf-bag|name|password".
 // This keeps people's numbers apart. It isn't real security: the page and this list are public.
@@ -695,7 +707,7 @@ function openBag(n){const key='golfbag_'+n,old=lsGet('golfbag');let Su=0,busy=fa
   catch(e){if(e.code===404){binId='';lsSet('golfBin',null)}say(`Not synced yet (${e.code?e.message:navigator.onLine?e.message:'offline'}).`)}
   busy=false;if(again){again=false;sync()}
   // Ask for the profile only once we know there isn't one saved already
-  else if(ok||isSet)settle(S.set===true||Su>0)}
+  else if(ok||ready())settle(S.set===true||Su>0)}
  save=async k=>{const now=Date.now();if(k==='settings')Su=now;else D[k]={...D[k],u:now};if(!store()){say("Couldn't save on this device.");return}say('');clearTimeout(timer);timer=setTimeout(sync,2500)};
  document.addEventListener('visibilitychange',()=>{if(document.hidden?timer:Date.now()-lastSync>60000)sync()});addEventListener('online',sync);
  lock(false);$('who2').hidden=false;$('whoN').textContent='Logged in as '+n+'.';live=true;isSet=S.set===true||Su>0;render();sync()}
