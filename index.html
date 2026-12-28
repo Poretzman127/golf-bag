@@ -26,7 +26,7 @@ input,select,textarea{background:var(--bg);border:1.5px solid var(--soft);border
 
 <style>
 header{background:var(--deep);color:#fff;padding-block:14px}header .in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-h1{font-size:34px}#profOpen{min-height:44px;padding:6px 14px;border-radius:8px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600}
+h1{font-size:34px}.hb{display:flex;gap:8px}#setO{display:grid;place-items:center;width:46px;min-height:44px;padding:0;border-radius:8px;border:1.5px solid #fff;background:transparent;color:#fff}#profOpen{min-height:44px;padding:6px 14px;border-radius:8px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:1180px;margin:auto}
 #chips button{flex:none;min-width:48px;min-height:44px;padding:4px 12px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}
@@ -41,7 +41,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 body.locked{overflow:hidden}body.locked>header,body.locked>nav,body.locked>main{visibility:hidden}
 </style>
 <div id="login" hidden><form id="logF"><h2>Golf Bag</h2><input id="logU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username" aria-label="Username"><input id="logP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="btn">Log in</button><div id="logErr" role="alert"></div></form></div>
-<header><div class="in"><h1>Golf Bag</h1><button type="button" id="profOpen">Profile</button></div></header>
+<header><div class="in"><h1>Golf Bag</h1><div class="hb"><button type="button" id="profOpen">Profile</button><button type="button" id="setO" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.500"/></svg></button></div></div></header>
 <nav aria-label="Clubs and shots"><div id="chips"></div><div id="clubMenu" role="group" aria-label="Pick a club" hidden></div><div id="gripBar"><div class="seg" id="gripS" role="group" aria-label="Grip"></div></div></nav>
 
 <style>
@@ -119,8 +119,10 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 .sw button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--soft)}.sw button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}.any{display:flex;align-items:center;gap:6px;min-height:44px}.any input{width:44px;height:44px;padding:4px}
 </style>
 <style>
+#setD{width:min(380px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:var(--bg);color:var(--ink)}#setD[open]{display:grid;gap:12px}#setD::backdrop{background:#000a}#setD p{margin:0}#setD label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600;font-size:18px}#setD input{width:24px;height:24px;min-height:0;accent-color:var(--deep)}.gk i,#shotS i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}.gk i:not(:first-child){margin-left:12px}#shotS .gr{padding-top:1px}#shotS dt.me,#shotS dd.me{color:#fff;font-weight:700}
 #prof{width:min(420px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:var(--bg);color:var(--ink)}#prof::backdrop{background:#000a}#prof form{display:grid;gap:16px}#prof label{display:grid;gap:6px;font-weight:600}#prof input,#prof select{width:100%;font-weight:400}#prof dl{margin:0}#profMsg{color:var(--red);min-height:22px}#prof [hidden]{display:none!important}
 </style>
+<dialog id="setD" aria-labelledby="setT"><h2 id="setT">Settings</h2><h3>Game</h3><label><input type="checkbox" id="setG">See every grip</label><p class="small">When you hit the ball, also show where the same swing would go with the other two grips.</p><p class="gk"><i style="background:#ff8fc4"></i>Weak <i style="background:#ffd23f"></i>Neutral <i style="background:#d9412b"></i>Strong</p><button type="button" class="btn" id="setX">Done</button></dialog>
 <dialog id="prof" aria-labelledby="profT"><form id="profF" novalidate><h2 id="profT">Your profile</h2><p id="profI"></p>
 <label for="hcp">Handicap<input id="hcp" type="number" inputmode="decimal" min="0" max="54" step="0.1" placeholder="0 to 54"></label>
 <div id="profSet" style="display:grid;gap:16px"><label for="who">Compare me with<select id="who"><option value="">Choose one</option><option value="M">Men's averages</option><option value="W">Women's averages</option></select></label><label for="hand">I play<select id="hand"><option value="">Choose one</option><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label></div>
@@ -780,10 +782,13 @@ $('mkb').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.x)return p
 $('mkb').addEventListener('input',e=>{if(e.target.type==='range'){const v=+e.target.value;e.target.style.setProperty('--v',v+'%');S={...S,me:okMe({...S.me,[e.target.dataset.k]:v})};mkPrev();return}if(e.target.type==='color'){S={...S,me:okMe({...S.me,[e.target.dataset.k]:e.target.value})};mkPrev()}});
 $('mkb').addEventListener('change',e=>{const t=e.target;if(t.id==='shr'){shareFace(t.checked);return}if(t.dataset.n){setMe({names:{...S.me.names,[t.dataset.n]:t.value}});return}if(t.type==='file'){if(t.files[0]&&t.dataset.f==='face1')window.FaceWrap?.open(t.files[0],wrapped);else if(t.files[0])openPic(t.dataset.f,URL.createObjectURL(t.files[0]));t.value='';return}if(e.target.type==='range'){if(live)save('settings');return}if(e.target.type==='color')setMe({[e.target.dataset.k]:e.target.value})});
 $('mkOpen').onclick=()=>{$('mk').showModal();mk()};$('mkDone').onclick=()=>$('mk').close();$('mk').addEventListener('close',render);
+// settings stay on this device
+const SET={grips:true};try{const o=JSON.parse(localStorage.getItem('golfSet')||'{}');if(o.grips===false)SET.grips=false}catch{}
+$('setO').onclick=()=>{$('setG').checked=SET.grips;$('setD').showModal()};$('setX').onclick=()=>$('setD').close();$('setG').onchange=e=>{SET.grips=e.target.checked;lsSet('golfSet',JSON.stringify(SET))};
 $('fw3').onclick=()=>{$('fw').close();$('mk').close();$('labOpen').click()};
 $('mkReset').onclick=()=>setMe(ME0);
 // ---- Swing lab: the 3D files load the first time it opens ----
-window.GolfBag={grip:()=>grip,rig:()=>golfer.rig,WATCHES,cheer,nameOf,faceOf,friends:()=>FR,guest:()=>guest,turn:g=>{guest=g;stage();handDraw();dist()},lefty,S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,tall,rl,bench:id=>bench(id)?.y||100,inBag,mine:(id,g)=>guest?0:byGrip(id,GK[g])||all(id)};
+window.GolfBag={grip:()=>grip,rig:()=>golfer.rig,get set(){return SET},WATCHES,cheer,nameOf,faceOf,friends:()=>FR,guest:()=>guest,turn:g=>{guest=g;stage();handDraw();dist()},lefty,S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,tall,rl,bench:id=>bench(id)?.y||100,inBag,mine:(id,g)=>guest?0:byGrip(id,GK[g])||all(id)};
 const need=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(f))};document.head.append(e)});let labUp=null;
 const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js?v=8')})().catch(e=>{labUp=null;throw e}));
 $('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
@@ -889,4 +894,4 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,grip,yd:$('yd').value,pin
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
-<script src="ragdoll.js?v=4"></script><script src="facewrap.js"></script></body></html>
+<script src="ragdoll.js?v=5"></script><script src="facewrap.js"></script></body></html>
