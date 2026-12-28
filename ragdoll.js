@@ -13,7 +13,7 @@ function fresh(){const{H,B,s1,s2,hd}=rig,w1=rig.wristAt(H,B,0),w2=rig.wristAt(H,
  return{H:pt(...H),B:pt(...B),e1:pt(...e1),e2:pt(...e2),E1:e1,E2:e2,l1:hyp(e1[0]-s1[0],e1[1]-s1[1]),l2:hyp(e2[0]-s2[0],e2[1]-s2[1]),C:[hd,141],hip:[rig.CX,256],R:hyp(H[0]-hd,H[1]-141)*1.02,L:hyp(H[0]-B[0],H[1]-B[1]),a:0,w:0,h:0,hw:0,side:0,bx:B[0]+4/rig.k,by:B[1]}}
 // one ball at a time: the next one tees up once the flight window is closed and he's back at address
 function tee(){ball=true;s.side=0;N.ball.style.display=''}
-function mount(v,r){if(shot&&rig&&rig.c.id!==r.c.id)close();const same=rig&&s&&rig.c.id===r.c.id&&Math.abs(rig.k-r.k)<.001;svg=v;rig=r;N={};for(const e of v.querySelectorAll('[data-r]'))N[e.dataset.r]=e;if(!same||!raf){s=fresh();ball=!shot;grab=null}else draw();if(!ball)N.ball.style.display='none'}
+function mount(v,r){if(pose){cancelAnimationFrame(pose.r);pose=null}if(shot&&rig&&rig.c.id!==r.c.id)close();const same=rig&&s&&rig.c.id===r.c.id&&Math.abs(rig.k-r.k)<.001;svg=v;rig=r;N={};for(const e of v.querySelectorAll('[data-r]'))N[e.dataset.r]=e;if(!same||!raf){s=fresh();ball=!shot;grab=null}else draw();if(!ball)N.ball.style.display='none'}
 const rot=(p,o,a)=>{const c=Math.cos(a),n=Math.sin(a),x=p[0]-o[0],y=p[1]-o[1];return[o[0]+x*c-y*n,o[1]+x*n+y*c]};
 // shoulders slide together as the chest turns after the hands
 function frame(){const c=rot(s.C,s.hip,s.a),t=clamp((s.H.x-c[0])/s.R,-1,1),q=Math.cos(t*1.15),sh=t*rig.ax*.35,u=p=>rot([s.C[0]+(p[0]-s.C[0])*q+sh,p[1]],s.hip,s.a);return{c,s1:u(rig.s1),s2:u(rig.s2)}}
@@ -73,7 +73,7 @@ function pick(e){if(!s)return;const[x,y]=at(e),d=p=>hyp(p[0]-x,p[1]-y),hc=rot(ro
 const fig=$('fig');
 // only a touch that starts on him stops the page from scrolling
 fig.addEventListener('touchstart',e=>{if(e.touches.length===1&&pick(e.touches[0]))e.preventDefault()},{passive:false});
-fig.addEventListener('pointerdown',e=>{if(grab&&!grab.up||e.button)return;const g=pick(e);if(!g)return;if(!ball&&!shot)tee();grab=g;g.id=e.pointerId;g.t=e.timeStamp;try{fig.setPointerCapture(e.pointerId)}catch{}$('ragTip').hidden=true;ls('golfRag',1);wake()});
+fig.addEventListener('pointerdown',e=>{if(grab&&!grab.up||e.button)return;const g=pick(e);if(!g)return;if(!ball&&!shot)tee();stopPose();grab=g;g.id=e.pointerId;g.t=e.timeStamp;try{fig.setPointerCapture(e.pointerId)}catch{}$('ragTip').hidden=true;ls('golfRag',1);wake()});
 fig.addEventListener('pointermove',e=>{if(!grab||grab.up||e.pointerId!==grab.id)return;const p=at(e),n=clamp(Math.round((e.timeStamp-grab.t)/1000/DT),1,12);grab.t=e.timeStamp;grab.q.push([...p,n]);if(grab.q.length>4)grab.q.shift();wake()});
 for(const n of['pointerup','pointercancel'])fig.addEventListener(n,e=>{if(grab&&e.pointerId===grab.id){grab.up=1;if(!grab.q.length||n==='pointercancel')grab=null;wake()}});
 // ---- the ball flight window: ride behind the ball, then swing round to the side ----
@@ -121,6 +121,23 @@ function paint(){const r=shot;if(!r)return;const w=cv.clientWidth,h=cv.clientHei
  // from above, so you can see which way each grip sends it
  if(r.others.length&&r.pan>=1&&!r.back){const H=h>180?64:36,y0=h-H,L=[...r.others,r],mz=Math.max(6,...L.flatMap(o=>o.P.map(q=>Math.abs(q[2])))),kx=(w-22)/span,kz=Math.min(kx*2.5,(H/2-5)/mz),fl=G.lefty()?-1:1;g.fillStyle='#2f6b3af2';g.fillRect(0,y0,w,H);g.strokeStyle='#ffffff8c';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(9,y0+H/2);g.lineTo(w-6,y0+H/2);g.stroke();g.setLineDash([]);const ends=[];for(const o of L){g.globalAlpha=o===r?1:.6;g.strokeStyle=g.fillStyle=GC[o.g+1];g.lineWidth=o===r?2.8:2.2;g.beginPath();o.P.forEach((q,j)=>g[j?'lineTo':'moveTo'](9+q[0]*kx,y0+H/2+q[2]*kz*fl));g.stroke();const e=o.P.at(-1);ends.push([9+e[0]*kx,y0+H/2+e[2]*kz*fl,o.g])}g.globalAlpha=1;{const R=h>180?8:5.5,s=R*2+.5;ends.sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)ends[i][1]=Math.max(ends[i][1],ends[i-1][1]+s);for(let i=ends.length-1,lim=h-R-1;i>=0;i--){ends[i][1]=Math.min(ends[i][1],lim);lim=ends[i][1]-s}for(const[x,y,k]of ends)badge(g,Math.min(x,w-R-2),y,R,k)}g.fillStyle='#fff';g.textAlign='left';g.font='600 10px sans-serif';g.fillText('From above',6,y0+11)}
  if(r.t<r.end||r.pan===0)$('shotN').textContent=(r.back?'−':'')+yd(hyp(b[0],b[2])/F.YD)+' yards'}
+// ---- poses: he sets the club down, does his thing, then picks it back up ----
+// w wrists, e elbows (lead side; the other is mirrored), h hand shape, a hand tilt, b how far he stays bent over, m little movements while he holds it
+const POSE=[{w:[45,158],e:[60,206],h:'thumb',a:0,m:t=>[0,Math.sin(t*5)*2.5]},{w:[41,107],e:[55,180],h:'flip',a:7,m:(t,s)=>[0,Math.sin(t*4.2+(s>0?0:3.14))*3.2]},{w:[72,92],e:[86,142],h:'fist',a:-20,m:t=>[Math.sin(t*6)*-2.5,Math.sin(t*6)*2.5]},{w:[84,196],e:[64,172],h:'open',a:78,b:.9,m:()=>[0,0]},{w:[58,60],e:[63,108],h:'fist',a:6,m:(t,s)=>[0,Math.sin(t*9+(s>0?0:3.14))*7]}];
+const DOWN=.95,RISE=.75,HOLD=2.5;let pose=null;
+const ez=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},lp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+function poseNow(){const P=POSE[clamp(+rig.me?.pose||0,0,POSE.length-1)]||POSE[0],t=pose.t,A=DOWN+RISE,x=t<A?t:t<A+HOLD?A:A-(t-A-HOLD)*1.15;if(x<=0&&t>A){stopPose();return}
+ const up=ez((x-DOWN)/RISE),bend=x<DOWN?ez(x/DOWN):1-up*(1-(P.b||0)),leg=1-.14*(x<DOWN?bend:1-up),tor=1-.30*bend,hip=390-(390-256)*leg,Y=y=>hip-(256-y)*tor,hd=rig.hd,s1=[rig.s1[0],Y(rig.s1[1])],s2=[rig.s2[0],Y(rig.s2[1])];
+ // both hands stay on the club until it's down by the ground
+ const gy=s.by,lay=[rig.CX+8,Math.min(306,gy-60)],q=ez(x/DOWN),H=lp(rig.H,lay,q),dx0=rig.B[0]-rig.H[0],dx=dx0+(-Math.sqrt(Math.max(0,s.L**2-(gy-H[1])**2))-dx0)*q,B=[H[0]+dx,Math.min(gy,H[1]+Math.sqrt(Math.max(0,s.L**2-dx*dx)))];
+ const el=(a,b,n)=>mid(a,b,n);
+ if(x<DOWN)N.arms.innerHTML=rig.arms(H,B,s1,el(s1,rig.wristAt(H,B,0),-1.5-7*q),s2,el(s2,rig.wristAt(H,B,1),11));
+ else{const f=clamp((x-DOWN)/.4,0,1)**1.7,a0=Math.atan2(H[1]-B[1],H[0]-B[0]),a=a0*(1-f)+Math.atan2(-2,s.L)*f,G=[B[0]+Math.cos(a)*s.L,B[1]+Math.sin(a)*s.L],hold=Math.max(0,t-A),on=t<A+HOLD&&t>A?Math.min(1,hold*3)*Math.min(1,(A+HOLD-t)*4):0,side=d=>{const m=P.m(hold,d),w0=rig.wristAt(H,B,d>0?0:1),w=lp(w0,[hd+d*(P.w[0]+m[0]*on),Y(P.w[1])+m[1]*on],up),S=d>0?s1:s2,e=lp(el(S,w0,d>0?-8.5:11),[hd+d*P.e[0],Y(P.e[1])+m[1]*on*.4],up);return[e,w,[up<.55?'fist':P.h,d*(P.a*up+(1-up)*-160)]]},[e1,w1,h1]=side(1),[e2,w2,h2]=side(-1);
+  N.arms.innerHTML=rig.clubArt(G,B)+rig.free(s1,e1,w1,h1,s2,e2,w2,h2)}
+ const tt=`translate(0 ${hip.toFixed(2)}) scale(1 ${tor.toFixed(4)}) translate(0 -256)`,hh=`translate(0 ${(112+bend*7).toFixed(2)}) scale(1 ${(1/tor).toFixed(4)}) rotate(${(up*Math.sin(t*2.1)*2.5).toFixed(2)} ${hd} 0) translate(0 -112)`;N.torso.setAttribute('transform',tt);N.head.setAttribute('transform',hh);N.back.setAttribute('transform',tt+hh);N.legs.setAttribute('transform',`translate(0 390) scale(1 ${leg.toFixed(4)}) translate(0 -390)`)}
+function stopPose(){if(!pose)return;cancelAnimationFrame(pose.r);pose=null;N.legs?.removeAttribute('transform');s=fresh();draw()}
+function strike(){if(!s||grab)return;if(shot&&!duel)close();stopPose();cancelAnimationFrame(raf);raf=0;s=fresh();if(!shot&&!ball)tee();pose={t:0};let l=performance.now();const go=n=>{if(!pose)return;pose.t+=Math.min(.05,Math.max(0,n-l)/1000);l=n;pose.r=requestAnimationFrame(go);poseNow()};pose.r=requestAnimationFrame(go)}
+$('poseB').onclick=strike;
 // ---- match: pass the phone, closest to the pin, three holes ----
 let duel=null;const D=$('duel');
 const nm=i=>i?G.nameOf(duel.f.n):'You',newPin=()=>{const b=G.bench('7i');return Math.round(b*(.45+Math.random()*.65))};
