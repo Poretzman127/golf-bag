@@ -338,9 +338,9 @@ $('gripS').onclick=e=>{if(e.target.dataset.v){grip=+e.target.dataset.v;face=lean
 $('faceS').onclick=e=>{if(e.target.dataset.v){face=+e.target.dataset.v;render()}};
 function put(id,o){D[id]=o;dist();save(id)}
 const yards=()=>{const y=Math.round(+$('yd').value);if(y>=1&&y<=450)return y;$('stat').textContent='Enter a distance from 1 to 450 yards.';return 0};
-$('log').onsubmit=e=>{e.preventDefault();const y=yards();if(!y||!live)return;const r=rec(sel);$('yd').value='';put(sel,{...r,shots:[...r.shots,{y,t:Date.now(),g:gk()}].slice(-300)})};
+$('log').onsubmit=e=>{e.preventDefault();const y=yards();if(!y||!live)return;const r=rec(sel);$('yd').value='';put(sel,{...r,shots:[...r.shots,{y,t:Date.now(),g:gk()}].slice(-150)})};
 $('fix').onclick=()=>{const y=yards();if(!y||!live)return;$('yd').value='';put(sel,{...rec(sel),nums:{...(rec(sel).nums||{}),[gk()]:y}})};
-$('shots').onclick=e=>{const i=e.target.dataset.i;if(!i||!live)return;const r=rec(sel);put(sel,i==='num'?{...r,nums:{...r.nums,[gk()]:null}}:i==='old'?{...r,num:null}:{...r,shots:r.shots.filter((_,j)=>j!==+i)})};
+$('shots').onclick=e=>{const i=e.target.dataset.i;if(!i||!live)return;const r=rec(sel);put(sel,i==='num'?{...r,nums:{...r.nums,[gk()]:null}}:i==='old'?{...r,num:null}:{...r,del:[...(r.del||[]),r.shots[+i]?.t||0].slice(-60),shots:r.shots.filter((_,j)=>j!==+i)})};
 const keep=()=>{const k=$('note').dataset.id;if(live&&dirty&&k){dirty=false;put(k,{...rec(k),note:$('note').value})}};
 $('note').oninput=()=>{dirty=true};$('note').onchange=keep;$('saveNote').onclick=keep;
 $('inbag').onchange=()=>{if(live)put(sel,{...rec(sel),bag:$('inbag').checked})};
@@ -361,12 +361,41 @@ const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new 
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
 function lock(on){document.body.classList.toggle('locked',on);$('login').hidden=!on}
 function local(){const n=lsGet('golfUser');if(n&&Object.hasOwn(USERS,n))openBag(n);else lock(true)}
-function openBag(n){const key='golfbag_'+n,old=lsGet('golfbag');
+// Sync through JSONBin, like the jukebox app: one private bin named "golf-bag" holds everyone, by login.
+// The first device to log in creates it, and every other device finds it by name.
+const BINKEY='$2a$10$Suhd6ugh.yjzb8tt/KynCuzQNrHQtw0xZSCQRjrpx9893YzyKheoa',BIN='https://api.jsonbin.io/v3',BNAME='golf-bag';
+const num=(v,a,b)=>Number.isFinite(+v)&&v!==null&&+v>=a&&+v<=b?+v:null;
+// Anyone can write to the bin, so check every value before using it
+const cleanDoc=o=>{o=o&&typeof o==='object'?o:{};const y=v=>num(v,1,450),del=(Array.isArray(o.del)?o.del:[]).map(v=>num(v,0,9e15)).filter(Boolean).slice(-60);
+ return{shots:(Array.isArray(o.shots)?o.shots:[]).map(x=>({y:y(x?.y),t:num(x?.t,0,9e15)||0,...(GK.includes(x?.g)?{g:x.g}:{})})).filter(x=>x.y&&!del.includes(x.t)).sort((a,b)=>a.t-b.t).slice(-150),del,num:y(o.num),nums:Object.fromEntries(GK.map(g=>[g,y(o.nums?.[g])])),note:typeof o.note==='string'?o.note.slice(0,4000):'',...(typeof o.bag==='boolean'?{bag:o.bag}:{}),u:num(o.u,0,9e15)||0}};
+const cleanBag=b=>({D:Object.fromEntries(C.filter(c=>b?.D?.[c.id]).map(c=>[c.id,cleanDoc(b.D[c.id])])),S:okSet(b?.S),Su:num(b?.Su,0,9e15)||0});
+// Newest edit wins for notes and settings; shots from both sides are kept
+const merge=(a,b)=>{const D={};for(const {id} of C){const x=a.D[id],y=b.D[id];if(!x&&!y)continue;if(!x||!y){D[id]=x||y;continue}
+  const top=y.u>x.u?y:x,seen=new Map([...y.shots,...x.shots].map(q=>[q.t+'|'+q.y,q]));D[id]=cleanDoc({...top,del:[...new Set([...x.del,...y.del])].sort((p,q)=>p-q),shots:[...seen.values()]})}
+ const o=b.S&&(b.Su>a.Su||!a.S)?b:a;return{D,S:o.S,Su:o.Su}};
+function openBag(n){const key='golfbag_'+n,old=lsGet('golfbag');let Su=0,busy=false,again=false,timer=0,lastSync=0,binId=lsGet('golfBin')||'';
  // Anything saved before logins existed belongs to the first account
  if(n==='MPoretz'&&old&&!lsGet(key)&&lsSet(key,old))lsSet('golfbag',null);
- try{const j=JSON.parse(lsGet(key)||'{}');D=j.D||{};S=okSet(j.S)||S}catch{}
- save=async()=>say(lsSet(key,JSON.stringify({D,S}))?'Saved on this device.':"Couldn't save on this device.");
- lock(false);$('who2').hidden=false;$('whoN').textContent='Logged in as '+n+'.';live=true;render();say('Saves on this device only.')}
+ const take=b=>{D=b.D;S=b.S||S;Su=b.Su},bag=()=>cleanBag({D,S,Su}),store=()=>lsSet(key,JSON.stringify(bag()));
+ let had=false;try{const j=JSON.parse(lsGet(key)||'{}');had=!!j.S;take(cleanBag(j))}catch{}
+ if(had&&!Su)Su=1;
+ const api=async(path,o={})=>{const q=await fetch(BIN+path,{cache:'no-store',...o,headers:{'X-Master-Key':BINKEY,...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}});if(!q.ok)throw Object.assign(new Error('JSONBin said '+q.status),{code:q.status});return q.json()};
+ const find=async()=>{let last='',hit='';for(let i=0;i<20;i++){const a=await api('/c/uncategorized/bins'+(last?'/'+last:''),{headers:{'X-Sort-Order':'descending'}});if(!Array.isArray(a)||!a.length)break;
+   for(const b of a)if(b?.snippetMeta?.name===BNAME&&/^[\w-]+$/.test(b.record))hit=b.record; // keep going: the oldest match wins
+   const next=a.at(-1).record;if(a.length<10||next===last)break;last=next}return hit};
+ async function sync(){clearTimeout(timer);timer=0;if(busy){again=true;return}busy=true;lastSync=Date.now();say('Syncing…');
+  try{if(!binId){binId=await find();
+     if(!binId){const m=await api('/b',{method:'POST',headers:{'X-Bin-Name':BNAME,'X-Bin-Private':'true'},body:JSON.stringify({users:{[n]:bag()}})});binId=m?.metadata?.id||''}
+     if(!binId)throw new Error('no bin ID came back');lsSet('golfBin',binId)}
+   const all=(await api(`/b/${binId}/latest`,{headers:{'X-Bin-Meta':'false'}}))||{},theirs=cleanBag(all.users?.[n]),m=merge(bag(),theirs),js=JSON.stringify(m);
+   if(js!==JSON.stringify(bag())){take(m);store();render()}
+   if(js!==JSON.stringify(theirs))await api('/b/'+binId,{method:'PUT',body:JSON.stringify({...all,users:{...all.users,[n]:m}})});
+   say('Synced.')}
+  catch(e){if(e.code===404){binId='';lsSet('golfBin',null)}say(`Saved on this device, but not synced (${e.code?e.message:navigator.onLine?e.message:'offline'}).`)}
+  busy=false;if(again){again=false;sync()}}
+ save=async k=>{const now=Date.now();if(k==='settings')Su=now;else D[k]={...D[k],u:now};if(!store()){say("Couldn't save on this device.");return}say('Saved. Syncing soon…');clearTimeout(timer);timer=setTimeout(sync,2500)};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden?timer:Date.now()-lastSync>60000)sync()});addEventListener('online',sync);
+ lock(false);$('who2').hidden=false;$('whoN').textContent='Logged in as '+n+'.';live=true;render();sync()}
 $('logF').onsubmit=async e=>{e.preventDefault();const typed=$('logU').value.trim().toLowerCase(),n=Object.keys(USERS).find(k=>k.toLowerCase()===typed);
  const h=await hash(`golf-bag|${n}|${$('logP').value}`);if(!n||h!==USERS[n]){$('logErr').textContent='Wrong username or password.';return}
  lsSet('golfUser',n);$('logP').value='';$('logErr').textContent='';document.activeElement?.blur();openBag(n)};
