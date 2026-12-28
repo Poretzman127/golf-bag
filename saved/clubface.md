@@ -2,7 +2,7 @@
 
 The closed / square / open section: ball flight from above, height from the side, and a note for each club.
 
-The last full page that had it is the git tag `with-clubface`. To see it: `git show with-clubface:index.html`.
+The last full page that had it is commit `69b66e4`. To see it: `git show 69b66e4:index.html`, or https://github.com/Poretzman127/golf-bag/blob/69b66e43ccc53047c2347f7d79e251e1daebf647/index.html
 
 To put it back in `index.html`:
 
