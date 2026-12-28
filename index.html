@@ -25,16 +25,18 @@ input,select,textarea{background:var(--bg);border:1.5px solid var(--soft);border
 
 <style>
 header{background:var(--deep);color:#fff;padding-block:14px}header .in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-h1{font-size:34px}header .set{display:flex;gap:8px;flex-wrap:wrap}header .hc{display:flex;gap:8px;align-items:center;font-weight:600}#hcp{width:76px}header select,header input{font-size:16px;padding-inline:6px;background:#fff;color:#10271a;border-color:#fff}
+h1{font-size:34px}header .set{display:flex;gap:5px;flex-wrap:nowrap}header .hc{display:flex;flex:none;gap:6px;align-items:center;font-weight:600}#hcp{width:46px;appearance:textfield;-moz-appearance:textfield}#hcp::-webkit-inner-spin-button{display:none}header select,header input{font-size:16px;padding-inline:6px;background:#fff;color:#10271a;border-color:#fff}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:1180px;margin:auto}
 #chips button{flex:none;min-width:48px;min-height:44px;padding:4px 12px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}
 #chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#23100b)}
 #chips span{flex:none;width:1px;background:var(--soft);margin-inline:6px}
+header .set select{flex:0 1 auto;appearance:none;-webkit-appearance:none;padding:8px 16px 8px 6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2310271a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 5px center/8px}
+@media(max-width:374px){header .hc{font-size:14px}header .set{gap:4px}#hcp{width:44px}}
 </style>
 <header><div class="in"><h1>Golf bag guide</h1><div class="set">
 <label class="hc">Handicap <input id="hcp" type="number" inputmode="decimal" min="0" max="54" step="0.1"></label>
-<select id="who" aria-label="Compare with"><option value="M">Men's averages</option><option value="W">Women's averages</option></select>
+<select id="who" aria-label="Compare with"><option value="M">Men's</option><option value="W">Women's</option></select>
 <select id="hand" aria-label="Handedness"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></div></div></header>
 <nav aria-label="Clubs and shots"><div id="chips"></div></nav>
 
