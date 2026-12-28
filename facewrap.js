@@ -18,7 +18,7 @@ function keep(was){if(was!==spot()){st.past.push(was);if(st.past.length>60)st.pa
 function undo(){if(!st?.past.length||pts.size)return;[st.x,st.y,st.s,st.r,st.p]=JSON.parse(st.past.pop());$('fwU').disabled=!st.past.length;draw()}
 const cv=$('fwC'),CW=320,CH=400;
 const home=()=>PTS.map(([,x,y])=>[CW/2+x*6.6,CH/2+(y-85)*6.6]);
-function open(file,done){cb=done;const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
+function open(file,done){cb=done;pts.clear();const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
   st={c,x:CW/2,y:CH/2,s:Math.max(CW/c.width,CH/c.height),r:0,p:home(),past:[]};$('fwU').disabled=true;$('fwM').textContent='';$('fwEdit').hidden=false;$('fwDone').hidden=true;if(!$('fw').open)$('fw').showModal();draw()};
  im.onerror=()=>alertIn("I couldn't open that picture. Try a JPG or PNG.");im.src=URL.createObjectURL(file)}
 function alertIn(t){$('fwEdit').hidden=true;$('fwDone').hidden=true;$('fwM').textContent=t;if(!$('fw').open)$('fw').showModal()}
@@ -37,7 +37,12 @@ function draw(){const dp=Math.min(3,devicePixelRatio||1);if(cv.width!==CW*dp){cv
 // a magnifier, since a finger covers the spot it's moving
 function loupe(g,[x,y]){const R=44,ox=x<CW/2?CW-R-8:R+8,oy=R+8;g.save();g.beginPath();g.arc(ox,oy,R,0,7);g.fillStyle='#10271a';g.fill();g.clip();g.translate(ox,oy);g.scale(2.4,2.4);g.translate(-x,-y);g.translate(st.x,st.y);g.rotate(st.r);g.scale(st.s,st.s);g.drawImage(st.c,-st.c.width/2,-st.c.height/2);g.restore();g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.arc(ox,oy,R,0,7);g.moveTo(ox-9,oy);g.lineTo(ox+9,oy);g.moveTo(ox,oy-9);g.lineTo(ox,oy+9);g.stroke()}
 const pts=new Map(),at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*CW/b.width,(e.clientY-b.top)*CH/b.height]};
-cv.onpointerdown=e=>{if(!st)return;cv.setPointerCapture(e.pointerId);const q=at(e);if(!pts.size)st.was=spot();pts.set(e.pointerId,q);if(pts.size===1){let b=26;st.hold=null;st.p.forEach((p,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<b){b=d;st.hold=i;st.off=[p[0]-q[0],p[1]-q[1]]}})}else st.hold=null;draw()};
+// Phones sometimes never report a finger lifting, and it would then count as half of a pinch forever.
+// The first finger of a new touch, and the browser's own finger count, clear any leftovers.
+const lift=()=>{pts.clear();if(st){st.hold=null;if(st.was){keep(st.was);st.was=null}}};
+for(const k of['touchstart','touchend','touchcancel'])cv.addEventListener(k,e=>{if(!e.touches.length)lift();else while(pts.size>e.touches.length)pts.delete(pts.keys().next().value)},{passive:true});
+$('fw').addEventListener('close',lift);document.addEventListener('visibilitychange',()=>{if(document.hidden)lift()});
+cv.onpointerdown=e=>{if(!st)return;if(e.isPrimary)lift();cv.setPointerCapture(e.pointerId);const q=at(e);if(!pts.size)st.was=spot();pts.set(e.pointerId,q);if(pts.size===1){let b=26;st.hold=null;st.p.forEach((p,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<b){b=d;st.hold=i;st.off=[p[0]-q[0],p[1]-q[1]]}})}else st.hold=null;draw()};
 cv.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a||!st)return;const q=at(e);if(pts.size>1){const o=[...pts].find(([k])=>k!==e.pointerId)[1],v0=[a[0]-o[0],a[1]-o[1]],v1=[q[0]-o[0],q[1]-o[1]],k=(Math.hypot(...v1)||1)/(Math.hypot(...v0)||1),t=Math.atan2(v1[1],v1[0])-Math.atan2(v0[1],v0[0]),dx=st.x-o[0],dy=st.y-o[1],n=clamp(st.s*k,.02,20)/st.s;st.s*=n;st.r+=t;st.x=o[0]+(dx*Math.cos(t)-dy*Math.sin(t))*n;st.y=o[1]+(dx*Math.sin(t)+dy*Math.cos(t))*n}
  else if(st.hold!=null)st.p[st.hold]=[clamp(q[0]+st.off[0],2,CW-2),clamp(q[1]+st.off[1],2,CH-2)];else{st.x+=q[0]-a[0];st.y+=q[1]-a[1]}pts.set(e.pointerId,q);draw()};
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(st){st.hold=null;if(!pts.size&&st.was){keep(st.was);st.was=null}draw()}};

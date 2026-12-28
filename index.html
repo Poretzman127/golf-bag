@@ -917,7 +917,7 @@ $('mkReset').onclick=()=>setMe(ME0);
 // ---- Swing lab: the 3D files load the first time it opens ----
 window.GolfBag={grip:()=>grip,rig:()=>golfer.rig,get set(){return SET},WATCHES,cheer,nameOf,FUN,faceOf,hasFringe:me=>!/^(Bald|Buzz|Buzz fade|Receding|Cornrows|Mohawk)$/.test(OPT.hair[1][me.hair]),friends:()=>FR,guest:()=>guest,turn:g=>{guest=g;stage();handDraw();dist()},lefty,S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,tall,rl,bench:id=>bench(id)?.y||100,inBag,mine:(id,g)=>guest?0:byGrip(id,GK[g])||all(id)};
 const need=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(f))};document.head.append(e)});let labUp=null;
-const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js?v=12')})().catch(e=>{labUp=null;throw e}));
+const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js?v=13')})().catch(e=>{labUp=null;throw e}));
 $('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
 $('labX').onclick=()=>$('lab').close();
 const go=id=>{if(location.hash.slice(1)!==id)location.hash=id;pickClub(id)};
@@ -1036,4 +1036,4 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,grip,yd:$('yd').value,pin
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
-<script src="ragdoll.js?v=7"></script><script src="facewrap.js?v=4"></script></body></html>
+<script src="ragdoll.js?v=7"></script><script src="facewrap.js?v=5"></script></body></html>
