@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Golf Bag</title>
 <meta name="apple-mobile-web-app-title" content="Golf Bag">
-<meta name="claude:search" content="An interactive golf club reference and yardage tracker. Tap any club or specialty shot to see a face-on golfer diagram with stance and ball position, grip strength, and typical distances by handicap. Log your own shots with a weak, neutral or strong grip to build a personal yardage book. Design your own golfer with skin, hair, hat, glasses and clothes. Green fairway look with an illustrated golfer.">
+<meta name="claude:search" content="An interactive golf club reference and yardage tracker. Tap any club or specialty shot to see a face-on golfer diagram with stance and ball position, grip strength, and typical distances by handicap. Log your own shots with a weak, neutral or strong grip to build a personal yardage book. Compare two swings in a 3D swing lab with ball flight. Design your own golfer with skin, hair, hat, glasses and clothes. Green fairway look with an illustrated golfer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a13);--ink:light-dark(#10271a,#eaf3ec);--soft:light-dark(#4b6153,#a9bfb0);--line:light-dark(#cfdcd2,#2b4133);--wash:light-dark(#e6f1e4,#15281d);--deep:light-dark(#14532f,#0a3a20);--sky:light-dark(#bfe3ee,#1d3d4a);--turf:light-dark(#4f9d52,#255f35);--turf2:light-dark(#3d8644,#1c4d2a);--red:light-dark(#c92f1d,#ff7a63)}
@@ -49,7 +49,8 @@ body.locked{overflow:hidden}body.locked>header,body.locked>nav,body.locked>main{
 <nav aria-label="Clubs and shots"><div id="chips"></div><div id="gripBar"><div class="seg" id="gripS" role="group" aria-label="Grip"></div></div></nav>
 
 <style>
-#top{display:grid;grid-template-columns:minmax(0,1fr)}#stage{background:linear-gradient(var(--sky) 0 46%,var(--turf) 46% 100%)}#figW{position:relative;max-width:520px;margin:auto}#fig text.big{font:700 40px 'Barlow Condensed','Arial Narrow',sans-serif}#fig text.big.lng{font-size:27px}#mkOpen{position:absolute;left:10px;bottom:10px;min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#10271a;font-weight:600}
+#top{display:grid;grid-template-columns:minmax(0,1fr)}#stage{background:linear-gradient(var(--sky) 0 46%,var(--turf) 46% 100%)}#figW{position:relative;max-width:520px;margin:auto}#fig text.big{font:700 40px 'Barlow Condensed','Arial Narrow',sans-serif}#fig text.big.lng{font-size:27px}#labOpen{position:absolute;right:10px;bottom:10px;min-height:44px;padding:6px 18px;border:0;border-radius:8px;background:light-dark(#c92f1d,#ff7a63);color:light-dark(#fff,#23100b);font-weight:600}
+#mkOpen{position:absolute;left:10px;bottom:10px;min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#10271a;font-weight:600}
 #info{padding:20px 16px 28px;display:grid;gap:18px;align-content:start}
 #name{font-size:46px}#use{margin-top:6px}
 #cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}#cmp div{padding:6px 2px;border-radius:8px;border:1.5px solid transparent;font-size:14px}#cmp div.on{border-color:var(--red)}#cmp b{display:block;font-size:20px;line-height:1.2}
@@ -60,7 +61,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 @media(min-width:860px){#top{grid-template-columns:1fr 1fr;max-width:none}#info{padding:32px max(16px,calc(50vw - 590px)) 32px 32px}}
 </style>
 <main>
-<section id="top"><div id="stage"><div id="figW"><div id="fig"></div><button type="button" id="mkOpen">Make your golfer</button></div></div><div id="info">
+<section id="top"><div id="stage"><div id="figW"><div id="fig"></div><button type="button" id="mkOpen">Make your golfer</button><button type="button" id="labOpen">Swing lab</button></div></div><div id="info">
 <div><h2 id="name"></h2><p id="use"></p></div>
 <div id="track" style="display:grid;gap:12px"><div id="cmp"></div>
 <form id="log"><input id="yd" type="number" inputmode="numeric" min="1" max="450" placeholder="Yards" aria-label="Yards"><button class="btn" id="add">Log shot</button><button class="btn alt" type="button" id="fix">Set as my number</button></form>
@@ -106,6 +107,39 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 .op,.sw{display:flex;flex-wrap:wrap;gap:6px}.op button{min-height:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--soft);background:transparent}.op button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 .sw button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--soft)}.sw button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}.any{display:flex;align-items:center;gap:6px;min-height:44px}.any input{width:44px;height:44px;padding:4px}
 </style>
+<style>
+#lab{width:min(1000px,100vw);max-width:none;height:100dvh;max-height:none;margin:auto;padding:0;border:0;background:var(--bg);color:var(--ink)}#lab[open]{display:block;overflow-y:auto}#lab::backdrop{background:#000a}
+#lab .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--deep);color:#fff}#lab .bar h2{font-size:26px}#lab .bar button{min-height:44px;border-radius:8px;padding:6px 14px;border:0;background:#fff;color:#10271a;font-weight:600}
+#lab i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #10271a;margin-right:7px;vertical-align:-1px}
+.pick{display:grid;gap:8px;padding:10px 16px}.pick>div{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.5fr);gap:8px;align-items:center}.pick>div[hidden]{display:none}.pick i{margin:0!important}.pick select{width:100%;padding-inline:8px}.pick .seg button{padding:6px 2px;font-size:15px}
+#labStage{position:sticky;top:0;z-index:3;background:var(--bg)}#labV{position:relative}#labC{display:block;width:100%;height:min(42dvh,520px);touch-action:pan-y;cursor:grab;background:#bfe3ee}
+#labTags span{position:absolute;top:0;margin:8px;padding:3px 10px;border-radius:7px;background:#ffffffe6;color:#10271a;font-weight:600;font-size:14px}
+#labKey{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:7px;background:#ffffffe6;color:#10271a;font-size:14px}
+.chipsx{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}.chipsx button{flex:none;min-height:44px;padding:4px 13px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}.chipsx button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#23100b)}
+.play{display:flex;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}.play input{flex:1;accent-color:var(--red);padding:0;border:0;background:none}.play .btn{min-width:84px}
+#labBody{display:grid;gap:26px;padding:18px 16px 60px}#labSay{min-height:150px;display:grid;gap:8px;align-content:start}#labCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.lc{display:grid;gap:6px;align-content:start;grid-template-rows:auto auto minmax(76px,auto) auto}.lc h3{font-size:19px}.shape{font:700 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}.lc p{font-size:15px;line-height:1.35}
+#labTab{width:100%;border-collapse:collapse}#labTab th,#labTab td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}#labTab td{font-weight:600}
+.tune{display:grid;gap:14px}.tune>div{display:grid;gap:4px}.tune>div[hidden]{display:none}.tune label{display:grid;grid-template-columns:52px minmax(0,1fr) 128px;gap:10px;align-items:center;min-height:44px;font-size:15px}.tune input{accent-color:var(--red);width:100%;padding:0;border:0;background:none}
+#labMsg{padding:40px 16px;text-align:center}#labMain[hidden],#labMsg[hidden]{display:none}
+@media(min-width:760px){.pick{grid-template-columns:1fr 1fr}#labBody{grid-template-columns:1fr 1fr}}
+</style>
+<dialog id="lab" aria-label="Swing lab"><div class="bar"><h2>Swing lab</h2><button type="button" id="labX">Done</button></div><p id="labMsg" role="status">Loading the 3D swing…</p>
+<div id="labMain" hidden>
+<div class="pick"><div><i style="background:#ffd23f"></i><select id="lab-a-club" aria-label="First swing club"></select><div class="seg" id="lab-a-grip" role="group" aria-label="First swing grip"><button type="button" data-v="0">Weak</button><button type="button" data-v="1">Neutral</button><button type="button" data-v="2">Strong</button></div></div>
+<div id="labB"><i style="background:#ff5fae"></i><select id="lab-b-club" aria-label="Second swing club"></select><div class="seg" id="lab-b-grip" role="group" aria-label="Second swing grip"><button type="button" data-v="0">Weak</button><button type="button" data-v="1">Neutral</button><button type="button" data-v="2">Strong</button></div></div></div>
+<div id="labStage"><div id="labV"><canvas id="labC" aria-label="3D swing. Drag to look around, pinch to zoom."></canvas><div id="labTags"></div><p id="labKey" hidden>White arrow: where the face points. Colored arrow: club path.</p></div>
+<div class="play"><button type="button" class="btn" id="labPlay">Play</button><input id="labT" type="range" min="0" max="1000" value="0" aria-label="Swing position"></div></div>
+<div class="chipsx" id="labView" role="group" aria-label="Camera"><button type="button" data-v="face">Face on</button><button type="button" data-v="dtl">Down the line</button><button type="button" data-v="above">From above</button><button type="button" data-v="impact">Impact</button><button type="button" data-v="flight">Ball flight</button></div>
+<div class="chipsx" id="labPh" role="group" aria-label="Jump to"></div>
+<div style="display:grid;gap:8px;padding:4px 16px"><div class="seg" id="labMode" role="group" aria-label="Compare"><button type="button" data-v="side">Side by side</button><button type="button" data-v="over">Overlay</button><button type="button" data-v="solo">Just one</button></div>
+<div class="seg" id="labSpd" role="group" aria-label="Speed"><button type="button" data-v="1">Full</button><button type="button" data-v="0.5">½</button><button type="button" data-v="0.25">¼</button><button type="button" data-v="0.1">⅒</button></div></div>
+<div id="labBody"><div id="labSay" aria-live="polite"></div><div><div id="labCards"></div><p class="small" style="margin-top:10px">Colored arrow: club path. White dashes: where the ball starts. The bar is the clubface. Angles are drawn bigger than real.</p></div>
+<div style="display:grid;gap:12px"><h3>Where it goes</h3><div id="labTop"></div><h3 id="labSideH">How high</h3><div id="labSide"></div></div>
+<div><table id="labTab"></table></div>
+<div style="display:grid;gap:12px;align-content:start"><h3>What changes with the grip</h3><div class="seg" id="labTend" role="group" aria-label="What changes"><button type="button" data-v="typical">Typical player</button><button type="button" data-v="only">Only the grip</button></div><p id="labWhy"></p><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="labBoost" style="width:22px;min-height:22px;accent-color:var(--deep)">Make the angles 3 times bigger so they're easier to see</label></div>
+<div class="tune"><h3>Try your own swing</h3><div><b><i style="background:#ffd23f"></i>First swing</b><label for="lab-a-face">Face<input id="lab-a-face" type="range" min="-8" max="8" step="0.5" value="0"><span id="lab-a-face-v"></span></label><label for="lab-a-path">Path<input id="lab-a-path" type="range" min="-8" max="8" step="0.5" value="0"><span id="lab-a-path-v"></span></label></div>
+<div id="labB2"><b><i style="background:#ff5fae"></i>Second swing</b><label for="lab-b-face">Face<input id="lab-b-face" type="range" min="-8" max="8" step="0.5" value="0"><span id="lab-b-face-v"></span></label><label for="lab-b-path">Path<input id="lab-b-path" type="range" min="-8" max="8" step="0.5" value="0"><span id="lab-b-path-v"></span></label></div><button type="button" class="btn alt" id="labReset" style="justify-self:start">Reset</button></div>
+<p class="small" style="grid-column:1/-1">This is a model, not a launch monitor. Ball flight is tuned to published TrackMan averages and scaled to your distances. Research on grip shows it changes the clubface at impact; the exact degrees here are typical teaching numbers, and yours will differ.</p></div></div></dialog>
 <dialog id="mk" aria-label="Make your golfer"><div class="bar"><h2>Your golfer</h2><button type="button" id="mkReset">Start over</button><button type="button" id="mkDone">Done</button></div><div id="mkp"></div><div id="mkt" class="tabs" role="group" aria-label="Sections"></div><div id="mkb"></div></dialog>
 <script>
 {
@@ -514,7 +548,7 @@ function stage(){
  const c=cur(),m=x=>lefty()?400-x:x,L=CX+c.s,R=CX-c.s,bx=CX+c.b;
  const foot=(x,d)=>`<g transform="translate(${x} 478) rotate(${-d*(d>0?20:8)})"><path d="M-10 0Q-10-10 0-10T10 0Q9 18 13 34Q14 54 0 55T-13 34Q-9 18-10 0Z" fill="${S.me.shoesC}" stroke="${S.me.shoesC==='#20262b'?'#fff':'#2a3439'}" stroke-width="1.5"/></g>`;
  const t=(x,y,s,a='middle')=>`<text x="${m(x)}" y="${y}" text-anchor="${a}" fill="#fff">${s}</text>`;
- $('mkOpen').style.cssText=lefty()?'left:auto;right:10px':'';
+ 
  $('fig').innerHTML=`<svg viewBox="0 0 400 590" role="img" aria-label="${c.name} setup seen from in front of the golfer, with feet and ball seen from above">
  <path d="M0 262Q90 236 190 258T400 246V300H0Z" fill="var(--turf2)"/><rect y="290" width="400" height="300" fill="var(--turf)"/><path d="M0 446H400V590H0Z" fill="var(--turf2)"/>
  <g ${lefty()?'transform="translate(400 0) scale(-1 1)"':''}><path d="M356 262V180" stroke="#f4f4ee" stroke-width="2"/><path d="M356 180l-28 10l28 12z" fill="#e2412e"/>
@@ -583,6 +617,12 @@ $('mkb').addEventListener('input',e=>{if(e.target.type==='range'){const v=+e.tar
 $('mkb').addEventListener('change',e=>{if(e.target.type==='range'){if(live)save('settings');return}if(e.target.type==='color')setMe({[e.target.dataset.k]:e.target.value})});
 $('mkOpen').onclick=()=>{$('mk').showModal();mk()};$('mkDone').onclick=()=>$('mk').close();$('mk').addEventListener('close',render);
 $('mkReset').onclick=()=>setMe(ME0);
+// ---- Swing lab: the 3D files load the first time it opens ----
+window.GolfBag={S:()=>S,C,OPT,mix,headArt,cloArt,cloPat,phys,armOf,rl,lefty,bench:id=>bench(id)?.y||100,mine:(id,g)=>byGrip(id,GK[g])||all(id)};
+const need=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(f))};document.head.append(e)});let labUp=null;
+const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js')})().catch(e=>{labUp=null;throw e}));
+$('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
+$('labX').onclick=()=>$('lab').close();
 const go=id=>{if(location.hash.slice(1)!==id)location.hash=id;pickClub(id)};
 $('chips').onclick=e=>{const b=e.target.closest('[data-id]');if(b)go(b.dataset.id)};
 $('rows').onclick=e=>{const b=e.target.closest('[data-id]');if(b){go(b.dataset.id);$('top').scrollIntoView()}};
