@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Golf bag guide</title>
-<meta name="claude:search" content="An interactive golf club reference and yardage tracker. Tap any club or specialty shot to see a face-on golfer diagram with stance and ball position, grip strength, what an open or closed clubface does, and typical distances by handicap. Log your own shots to build a personal yardage book. Green fairway look with an illustrated golfer.">
+<meta name="claude:search" content="An interactive golf club reference and yardage tracker. Tap any club or specialty shot to see a face-on golfer diagram with stance and ball position, grip strength, what an open or closed clubface does, and typical distances by handicap. Log your own shots with a weak, neutral or strong grip to build a personal yardage book. Green fairway look with an illustrated golfer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a13);--ink:light-dark(#10271a,#eaf3ec);--soft:light-dark(#4b6153,#a9bfb0);--line:light-dark(#cfdcd2,#2b4133);--wash:light-dark(#e6f1e4,#15281d);--deep:light-dark(#14532f,#0a3a20);--sky:light-dark(#bfe3ee,#1d3d4a);--turf:light-dark(#4f9d52,#255f35);--turf2:light-dark(#3d8644,#1c4d2a);--red:light-dark(#c92f1d,#ff7a63)}
@@ -30,6 +30,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 #chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:1180px;margin:auto}
 #chips button{flex:none;min-width:48px;min-height:44px;padding:4px 12px;border:1.5px solid var(--line);border-radius:8px;background:transparent;font-weight:600}
 #chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#23100b)}
+#gripBar{padding:0 16px 8px;max-width:1180px;margin:auto}#gripBar .seg{max-width:560px}#top{scroll-margin-top:118px}
 #chips span{flex:none;width:1px;background:var(--soft);margin-inline:6px}
 header .set select{flex:0 1 auto;appearance:none;-webkit-appearance:none;padding:8px 16px 8px 6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2310271a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 5px center/8px}
 @media(max-width:374px){header .hc{font-size:14px}header .set{gap:4px}#hcp{width:44px}}
@@ -38,7 +39,7 @@ header .set select{flex:0 1 auto;appearance:none;-webkit-appearance:none;padding
 <label class="hc">Handicap <input id="hcp" type="number" inputmode="decimal" min="0" max="54" step="0.1"></label>
 <select id="who" aria-label="Compare with"><option value="M">Men's</option><option value="W">Women's</option></select>
 <select id="hand" aria-label="Handedness"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></div></div></header>
-<nav aria-label="Clubs and shots"><div id="chips"></div></nav>
+<nav aria-label="Clubs and shots"><div id="chips"></div><div id="gripBar"><div class="seg" id="gripS" role="group" aria-label="Grip"></div></div></nav>
 
 <style>
 #top{display:grid;grid-template-columns:minmax(0,1fr)}#stage{background:linear-gradient(var(--sky) 0 46%,var(--turf) 46% 100%)}#stage svg{max-width:520px;margin:auto}
@@ -46,6 +47,7 @@ header .set select{flex:0 1 auto;appearance:none;-webkit-appearance:none;padding
 #name{font-size:46px}#use{margin-top:6px}
 .dist{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--wash);border-radius:10px;padding:14px}.dist .num{font-size:50px}.dist small{font-size:20px}
 .dist .me{color:var(--red)}
+#cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}#cmp div{padding:6px 2px;border-radius:8px;border:1.5px solid transparent;font-size:14px}#cmp div.on{border-color:var(--red)}#cmp b{display:block;font-size:20px;line-height:1.2}
 form{display:flex;flex-wrap:wrap;gap:8px}form input{width:110px}
 #shots{display:flex;flex-wrap:wrap;gap:6px}#shots button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:4px 10px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}dt{font-weight:600}dd{margin:0}
@@ -54,7 +56,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 <main>
 <section id="top"><div id="stage"></div><div id="info">
 <div><h2 id="name"></h2><p id="use"></p></div>
-<div id="track" style="display:grid;gap:12px"><div class="dist"><div><div id="benchL"></div><div class="num" id="bench"></div><div class="small" id="benchN"></div></div><div><div>You</div><div class="num me" id="mine"></div><div class="small" id="mineN"></div></div></div>
+<div id="track" style="display:grid;gap:12px"><div class="dist"><div><div id="benchL"></div><div class="num" id="bench"></div><div class="small" id="benchN"></div></div><div><div id="mineL">You</div><div class="num me" id="mine"></div><div class="small" id="mineN"></div></div></div>
+<div id="cmp"></div>
 <form id="log"><input id="yd" type="number" inputmode="numeric" min="1" max="450" placeholder="Yards" aria-label="Yards"><button class="btn" id="add">Log shot</button><button class="btn alt" type="button" id="fix">Set as my number</button></form>
 <div id="shots"></div><p class="small" id="stat" role="status"></p></div>
 <dl id="setup"></dl>
@@ -67,7 +70,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 @media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
 </style>
 <section class="wash"><div class="in two">
-<div><h2>Grip</h2><div class="seg" id="gripS"></div><div id="hand-svg"></div><h3 id="gripT"></h3><p id="gripP"></p><p id="gripC"></p></div>
+<div><h2 id="gripH">Grip</h2><div id="hand-svg"></div><h3 id="gripT"></h3><p id="gripP"></p><p id="gripC"></p></div>
 <div><h2>Clubface</h2><div class="seg" id="faceS"></div><div id="above"></div><h3 id="faceT"></h3><p id="faceP"></p><div id="side"></div></div>
 </div></section>
 
@@ -83,7 +86,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 #lad .small{color:#c8dfce}footer{padding-block:24px}
 </style>
 <section id="lad"><div class="in"><div class="head"><h2>Your yardages</h2><label>Yards to the pin <input id="pin" type="number" inputmode="numeric" min="1" max="450"></label></div><p id="pick" style="margin-bottom:12px" role="status"></p>
-<div class="key"><span></span><span></span><span>Typical</span><span>You</span></div><div id="rows"></div></div></section>
+<div class="key"><span></span><span></span><span>Typical</span><span id="keyG">You</span></div><div id="rows"></div><p class="small" id="star" style="padding:10px 8px 0"></p></div></section>
 <footer class="in small"><p>Distances: Shot Scope averages published by MyGolfSpy (men's and women's club distance charts, 2026). Numbers marked "estimate" or ~ aren't in those charts and are filled in from neighboring clubs. Handicaps between chart points are worked out from the ones on either side. The charts don't say whether they're carry or total. Lofts vary by brand. Setup is standard teaching, not a rule: if something else works for you, keep it.</p></footer>
 </main>
 
@@ -160,7 +163,11 @@ const rl=s=>s.replace(/\{R\}/g,lefty()?'left':'right').replace(/\{L\}/g,lefty()?
 const at=(h,a,x)=>{if(x>=h.at(-1))return a.at(-1);const i=h.findIndex(v=>v>x)-1,f=(x-h[i])/(h[i+1]-h[i]);return Math.round(a[i]+(a[i+1]-a[i])*f)};
 const bench=id=>{const t=S.who==='M'?M:W,a=t[id]||E[S.who][id];return a?{y:at(t.h,a,S.hcp),e:!t[id],top:S.hcp>t.h.at(-1)?t.h.at(-1):0}:null};
 const rec=id=>({shots:[],num:null,note:'',...(D[id]||{})});
-const mine=id=>{const r=rec(id);if(r.num)return r.num;const a=r.shots.slice(-20);return a.length?Math.round(a.reduce((s,x)=>s+(+x.y||0),0)/a.length):null};
+// Shots carry g: w, n or s. Older shots have none, and older saves may hold one num for every grip
+const GK=['w','n','s'],gk=()=>GK[grip+1],avg=a=>a.length?Math.round(a.reduce((t,x)=>t+(+x.y||0),0)/a.length):null;
+const byGrip=(id,g)=>{const q=rec(id);return q.nums?.[g]||avg(q.shots.filter(x=>x.g===g).slice(-20))};
+const all=id=>{const q=rec(id);return q.num||avg(q.shots.slice(-20))||avg(GK.map(g=>({y:q.nums?.[g]})).filter(x=>x.y))};
+const mine=id=>byGrip(id,gk())||all(id);
 const out0=new Set(['7w','3h','5h','3i','4i']), inBag=id=>D[id]&&typeof D[id].bag==='boolean'?D[id].bag:!out0.has(id);
 
 
@@ -192,12 +199,13 @@ function stage(){
  <path d="M${hx} ${hy-14}L${bx-6} ${by-6}" stroke="#39444a" stroke-width="4"/><path d="M${hx+(hx-bx)*.08} ${hy-20}L${hx-(hx-bx)*.1} ${hy+16}" stroke="#111" stroke-width="7" stroke-linecap="round"/>
  <g fill="none" stroke-linecap="round"><path d="M${hd-37} 142Q${CX-42} 200 ${hx-4} ${hy+5}" stroke="${sk2}" stroke-width="13"/><path d="M${hd+37} 137Q${CX+44} 196 ${hx+3} ${hy-6}" stroke="${sk}" stroke-width="13"/>
  <path d="M${hd-37} 142Q${CX-43} 162 ${CX-39} 178" stroke="#164b87" stroke-width="20"/><path d="M${hd+37} 137Q${CX+44} 160 ${CX+41} 176" stroke="#2a72c0" stroke-width="20"/></g>
- <g stroke="#7d4a30" stroke-width="1" stroke-linejoin="round"><path d="M${hx-9} ${hy-13}q9-6 18 0q4 7 1 14q-9 5-18 1q-5-7-1-15z" fill="${sk}"/><path d="M${hx-8} ${hy-9}q-5 1-4 4q4 2 9 0M${hx-9} ${hy-5}q-4 2-2 4q4 2 8 0" fill="${sk}"/><path d="M${hx-10} ${hy+1}q10-5 19 0q4 7 0 14q-9 5-17 1q-6-7-2-15z" fill="${sk}"/><path d="M${hx+8} ${hy+2}q5 1 4 4q-5 2-12 0M${hx+9} ${hy+6}q4 2 2 4q-5 2-11 0M${hx+8} ${hy+10}q3 2 1 4q-4 2-9 0" fill="${sk}"/></g>
+ <g stroke="#7d4a30" stroke-width="1" stroke-linejoin="round"><path d="M${hx-9} ${hy-13}q9-6 18 0q4 7 1 14q-9 5-18 1q-5-7-1-15z" fill="${sk}"/><path d="M${hx-8} ${hy-9}q-5 1-4 4q4 2 9 0M${hx-9} ${hy-5}q-4 2-2 4q4 2 8 0" fill="${sk}"/>${[0,1,2].slice(0,grip+2).map(i=>`<circle cx="${hx+8-i*1.5}" cy="${hy-13+i*5}" r="2.6" fill="#e3b08d"/>`).join('')}<path d="M${hx-10} ${hy+1}q10-5 19 0q4 7 0 14q-9 5-17 1q-6-7-2-15z" fill="${sk}"/><path d="M${hx+8} ${hy+2}q5 1 4 4q-5 2-12 0M${hx+9} ${hy+6}q4 2 2 4q-5 2-11 0M${hx+8} ${hy+10}q3 2 1 4q-4 2-9 0" fill="${sk}"/></g>
  ${head(c.kind==='shot'?'wedge':c.kind,bx,by)}
  <circle cx="${bx+4}" cy="${by}" r="6.5" fill="#fff" stroke="#2a3439"/>
  <path d="M${bx+4} ${by+12}V548" stroke="#ffd23f" stroke-width="2" stroke-dasharray="5 5"/>
  ${foot(R,-1)}${foot(L,1)}<circle cx="${bx+4}" cy="556" r="8" fill="#fff" stroke="#2a3439"/>
  <path d="M310 440H384m-10-7l10 7l-10 7" stroke="#fff" stroke-width="2.5" fill="none"/></g>
+ <g transform="translate(${lefty()?268:12} 14)"><rect width="120" height="156" rx="10" fill="#f4f8f3"/><svg x="6" y="4" width="108" height="124" viewBox="0 0 520 600"><image href="${HI[grip+1]}" width="520" height="600" ${lefty()?'transform="translate(520 0) scale(-1 1)"':''}/></svg><text x="60" y="146" text-anchor="middle" fill="#10271a">${G[grip][0]} grip</text></g>
  ${t(348,430,'Target')}${t(L+58,496,'Lead foot')}${t(L+58,514,c.wt+'%')}${t(R-58,496,'Trail foot')}${t(R-58,514,(100-c.wt)+'%')}${t(bx+22,561,'Ball',lefty()?'end':'start')}
  </svg>`}
 
@@ -221,14 +229,17 @@ function faceDraw(){const c=cur(),k=key(c),kv=c.kind==='shot'?(c.id==='punch'?.5
  $('side').innerHTML=`<svg viewBox="0 0 330 150" role="img" aria-label="Height compared: open is higher and shorter, closed is lower and longer"><path d="M10 124H320" stroke="currentColor" stroke-width="2"/>${arc.map(([f,w,h,n])=>`<path d="M16 122Q${16+w*.62} ${122-H*h*2.05*.72} ${16+w} 122" fill="none" stroke="${f===face?'var(--red)':'var(--soft)'}" stroke-width="${f===face?5:2}"/><text x="${16+w}" y="143" text-anchor="middle" fill="${f===face?'var(--red)':'currentColor'}">${n}</text>`).join('')}</svg>`}
 
 const seg=(el,o,v)=>html(el,o.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join(''));
-function lad(){const L=C.filter(c=>c.kind!=='shot'&&c.kind!=='putter'&&inBag(c.id)).map(c=>({c,b:bench(c.id).y,m:mine(c.id)})),mx=Math.max(...L.map(r=>Math.max(r.b,r.m||0))),p=+$('pin').value;let hit=null;
- if(p>0&&L.length){hit=L.reduce((a,r)=>Math.abs((r.m||r.b)-p)<Math.abs((a.m||a.b)-p)?r:a);const y=hit.m||hit.b;$('pick').textContent=`${hit.c.name}: ${y} yards ${hit.m?'by your numbers':'by the typical number'}${Math.abs(y-p)>12?y>p?'. Take a shorter swing.':'. It will come up short.':'.'}`}else $('pick').textContent='';
- html('rows',L.map(r=>`<button data-id="${r.c.id}" class="${r===hit?'hit':''}"><span>${r.c.chip==='Driver'?'Driver':r.c.name.replace('Pitching wedge','Pitching').replace('Gap wedge','Gap').replace('Sand wedge','Sand').replace('Lob wedge','Lob')}</span><span><i style="width:${r.b/mx*100}%"></i>${r.m?`<i class="m" style="width:${r.m/mx*100}%"></i>`:''}</span><b>${bench(r.c.id).e?'~':''}${r.b}</b><b class="m">${r.m||'–'}</b></button>`).join(''))}
+function lad(){const L=C.filter(c=>c.kind!=='shot'&&c.kind!=='putter'&&inBag(c.id)).map(c=>({c,b:bench(c.id).y,m:mine(c.id),s:!byGrip(c.id,gk())&&!!all(c.id)})),mx=Math.max(...L.map(r=>Math.max(r.b,r.m||0))),p=+$('pin').value;let hit=null;
+ if(p>0&&L.length){hit=L.reduce((a,r)=>Math.abs((r.m||r.b)-p)<Math.abs((a.m||a.b)-p)?r:a);const y=hit.m||hit.b;$('pick').textContent=`${hit.c.name}: ${y} yards ${hit.m?hit.s?'across all your shots':`with your ${G[grip][0].toLowerCase()} grip`:'by the typical number'}${Math.abs(y-p)>12?y>p?'. Take a shorter swing.':'. It will come up short.':'.'}`}else $('pick').textContent='';
+ $('keyG').textContent=G[grip][0];$('star').textContent=L.some(r=>r.s)?`* No ${G[grip][0].toLowerCase()}-grip number yet, so this uses all your shots.`:'';
+ html('rows',L.map(r=>`<button data-id="${r.c.id}" class="${r===hit?'hit':''}"><span>${r.c.chip==='Driver'?'Driver':r.c.name.replace('Pitching wedge','Pitching').replace('Gap wedge','Gap').replace('Sand wedge','Sand').replace('Lob wedge','Lob')}</span><span><i style="width:${r.b/mx*100}%"></i>${r.m?`<i class="m" style="width:${r.m/mx*100}%"></i>`:''}</span><b>${bench(r.c.id).e?'~':''}${r.b}</b><b class="m">${r.m||'–'}${r.s?'*':''}</b></button>`).join(''))}
 
-function dist(){const c=cur(),b=bench(c.id),r=rec(c.id),m=mine(c.id);$('track').style.display=c.kind==='putter'?'none':'grid';$('bagL').style.display=c.kind==='shot'||c.kind==='putter'?'none':'flex';
+function dist(){const c=cur(),b=bench(c.id),r=rec(c.id);$('track').style.display=c.kind==='putter'?'none':'grid';$('bagL').style.display=c.kind==='shot'||c.kind==='putter'?'none':'flex';
  $('benchL').textContent=b?'Typical':'Usual range';$('bench').textContent=b?b.y:c.range||'';$('benchN').textContent=b?`yards, ${b.top?b.top+' handicap (chart stops there)':S.hcp?S.hcp+' handicap':'scratch'}${b.e?', estimate':''}`:'yards, rough guide';
- $('mine').textContent=m||'–';$('mineN').textContent=r.num?'yards, set by you':r.shots.length?`yards, average of last ${Math.min(20,r.shots.length)}`:'No shots logged yet';
- html('shots',r.shots.map((s,i)=>[s,i]).slice(-8).reverse().map(([s,i])=>`<button data-i="${i}" aria-label="Remove ${+s.y} yard shot">${+s.y} ✕</button>`).join('')+(r.num?'<button data-i="num">Clear my number</button>':''));
+ const g=gk(),gn=G[grip][0].toLowerCase(),mg=byGrip(c.id,g),n=r.shots.filter(x=>x.g===g).length;
+ $('mineL').textContent=`You, ${gn} grip`;$('mine').textContent=mg||'–';$('mineN').textContent=r.nums?.[g]?'yards, set by you':n?`yards, average of ${n>20?'last 20':n+(n>1?' shots':' shot')}`:`No ${gn}-grip shots yet`;
+ $('cmp').innerHTML=[...GK.map((k,i)=>[G[i-1][0],byGrip(c.id,k),k===g]),['All',all(c.id),false]].map(([a,v,on])=>`<div class="${on?'on':''}">${a}<b>${v||'–'}</b></div>`).join('');$('add').textContent=`Log ${gn} shot`;
+ html('shots',r.shots.map((s,i)=>[s,i]).slice(-8).reverse().map(([s,i])=>`<button data-i="${i}" aria-label="Remove ${+s.y} yard shot">${+s.y}${GK.includes(s.g)?' '+G[GK.indexOf(s.g)-1][0]:''} ✕</button>`).join('')+(r.nums?.[g]?`<button data-i="num">Clear my ${gn} number</button>`:'')+(r.num?'<button data-i="old">Clear my all-grips number</button>':''));
  for(const i of['add','fix','saveNote','inbag'])$(i).disabled=!live;for(const b of $('shots').children)b.disabled=!live;$('inbag').checked=inBag(c.id);lad()}
 
 function render(){const c=cur(),k=key(c),[use,st,ball,hands,tips,miss]=T[c.id].split('|');chips();
@@ -236,23 +247,25 @@ function render(){const c=cur(),k=key(c),[use,st,ball,hands,tips,miss]=T[c.id].s
  $('setup').innerHTML=[['Loft',c.loft],['Stance',st],['Ball',ball],['Hands',hands],['Weight',c.wt===50?'Even on both feet':`About ${c.wt}% on the lead foot`],['Squeeze',`About ${c.pr} out of 10`]].map(([a,b])=>`<dt>${c.kind==='shot'&&a==='Loft'?'Club':a}</dt><dd>${b}</dd>`).join('');
  $('tips').innerHTML=tips.split(';').map(t=>`<li>${t}</li>`).join('');$('miss').innerHTML=`<b>Common miss:</b> ${miss}`;
  seg('gripS',[[-1,'Weak'],[0,'Neutral'],[1,'Strong']],grip);seg('faceS',[[-1,'Closed'],[0,'Square'],[1,'Open']],face);
- $('gripT').textContent=G[grip][1];$('gripP').textContent=rl(G[grip][2]);$('gripC').textContent=GC[k];
+ $('gripH').textContent=G[grip][0]+' grip';$('gripT').textContent=G[grip][1];$('gripP').textContent=rl(G[grip][2]);$('gripC').textContent=GC[k];
  $('faceT').textContent=['Closed: face points '+rl('{L}'),'Square: face points at the target','Open: face points '+rl('{R}')][face+1];$('faceP').textContent=rl(F[k].split('|')[1-face]);
  if($('note').dataset.id!==c.id||!dirty){dirty=false;$('note').dataset.id=c.id;$('note').value=rec(c.id).note}
  $('who').value=S.who;if(document.activeElement!==$('hcp'))$('hcp').value=S.hcp;$('hand').value=S.hand;stage();handDraw();faceDraw();dist()}
 
-function pickClub(id,same){if(!C.some(c=>c.id===id))return;keep();sel=id;const c=cur();if(!same){grip=c.grip;face=id==='flop'||id==='bunker'?1:0}render();const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').clientWidth/2+b.offsetWidth/2}
+// A weak grip tends to open the face, a strong one to close it. Flops and bunker shots start open anyway
+const lean=()=>sel==='flop'||sel==='bunker'?1:-grip;
+function pickClub(id,same){if(!C.some(c=>c.id===id))return;keep();sel=id;const c=cur();if(!same)face=lean();render();const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').clientWidth/2+b.offsetWidth/2}
 const go=id=>{if(location.hash.slice(1)!==id)location.hash=id;pickClub(id)};
 $('chips').onclick=e=>{const b=e.target.closest('[data-id]');if(b)go(b.dataset.id)};
 $('rows').onclick=e=>{const b=e.target.closest('[data-id]');if(b){go(b.dataset.id);$('top').scrollIntoView()}};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==sel)pickClub(h)});
-$('gripS').onclick=e=>{if(e.target.dataset.v){grip=+e.target.dataset.v;render()}};
+$('gripS').onclick=e=>{if(e.target.dataset.v){grip=+e.target.dataset.v;face=lean();render()}};
 $('faceS').onclick=e=>{if(e.target.dataset.v){face=+e.target.dataset.v;render()}};
 function put(id,o){D[id]=o;dist();save(id)}
 const yards=()=>{const y=Math.round(+$('yd').value);if(y>=1&&y<=450)return y;$('stat').textContent='Enter a distance from 1 to 450 yards.';return 0};
-$('log').onsubmit=e=>{e.preventDefault();const y=yards();if(!y||!live)return;const r=rec(sel);$('yd').value='';put(sel,{...r,shots:[...r.shots,{y,t:Date.now()}].slice(-300)})};
-$('fix').onclick=()=>{const y=yards();if(!y||!live)return;$('yd').value='';put(sel,{...rec(sel),num:y})};
-$('shots').onclick=e=>{const i=e.target.dataset.i;if(!i||!live)return;const r=rec(sel);put(sel,i==='num'?{...r,num:null}:{...r,shots:r.shots.filter((_,j)=>j!==+i)})};
+$('log').onsubmit=e=>{e.preventDefault();const y=yards();if(!y||!live)return;const r=rec(sel);$('yd').value='';put(sel,{...r,shots:[...r.shots,{y,t:Date.now(),g:gk()}].slice(-300)})};
+$('fix').onclick=()=>{const y=yards();if(!y||!live)return;$('yd').value='';put(sel,{...rec(sel),nums:{...(rec(sel).nums||{}),[gk()]:y}})};
+$('shots').onclick=e=>{const i=e.target.dataset.i;if(!i||!live)return;const r=rec(sel);put(sel,i==='num'?{...r,nums:{...r.nums,[gk()]:null}}:i==='old'?{...r,num:null}:{...r,shots:r.shots.filter((_,j)=>j!==+i)})};
 const keep=()=>{const k=$('note').dataset.id;if(live&&dirty&&k){dirty=false;put(k,{...rec(k),note:$('note').value})}};
 $('note').oninput=()=>{dirty=true};$('note').onchange=keep;$('saveNote').onclick=keep;
 $('inbag').onchange=()=>{if(live)put(sel,{...rec(sel),bag:$('inbag').checked})};
