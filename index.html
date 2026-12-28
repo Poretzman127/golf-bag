@@ -131,6 +131,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 #lab .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--deep);color:#fff}#lab .bar h2{font-size:26px}#lab .bar button{min-height:44px;border-radius:8px;padding:6px 14px;border:0;background:#fff;color:#10271a;font-weight:600}
 #lab i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #10271a;margin-right:7px;vertical-align:-1px}
 .pick{display:grid;gap:4px;padding:4px 16px}.pick>div{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.5fr);gap:8px;align-items:center}.pick>div[hidden]{display:none}.pick i{margin:0!important}#lab .pick select{width:100%;height:34px;min-height:0;padding:0 8px;font-size:16px}#lab .pick .seg{height:34px;min-height:0;box-sizing:border-box}#lab .pick .seg button{height:100%;min-height:0;padding:0 2px;font-size:15px;line-height:1}
+#lab .bar h2{flex:1}#lab .bar #cadO{background:transparent;color:#fff;border:1.5px solid #fff}#lab .bar #cadO[aria-pressed=true]{background:light-dark(#ffd23f,#ffd23f);color:#10271a;border-color:#ffd23f}
+/* caddy mode is its own orange screen */
+#lab.caddy{--deep:light-dark(#b34700,#a84300);--bg:light-dark(#fff4ea,#24130a);--ink:light-dark(#3a1a05,#ffeede);--soft:light-dark(#8a5a35,#d9ab85);--line:light-dark(#ecc9a9,#5a3318);--red:light-dark(#b34700,#ff9d4d)}#lab.caddy select,#lab.caddy input{background:var(--bg);color:var(--ink);border-color:var(--soft)}#lab.caddy .btn{background:var(--deep);color:#fff}
+.cad2{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);border-radius:12px;overflow:hidden}.cad2>div{padding:12px 11px;display:grid;gap:10px;align-content:start;min-width:0}.cad2>div+div{border-left:2px solid var(--line)}.cad2 h3{font-size:24px;line-height:1.05}.cad2 label{display:grid;gap:3px;font-size:15px;font-weight:600;min-width:0}.cad2 label[hidden]{display:none}.cad2 input,.cad2 select{width:100%;height:44px;min-height:0;padding:0 8px;font-size:17px;font-weight:400}
+.cad2 p{margin:0;font-size:15px;line-height:1.35}.cad2 svg{display:block;width:112px;max-width:100%;margin:2px auto}#cadD .arc{width:100%;margin:0;border-radius:8px;background:light-dark(#ffe6cc,#3a2010)}#cadR,#cadD{display:grid;gap:8px}#cadD:empty,#cadR:empty{display:none}#cadD .far{font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}#cadD .far small{font-size:18px}#cadR dl{display:grid;grid-template-columns:1fr;gap:0;font-size:15px;line-height:1.3}#cadR dd{margin-bottom:7px}
+.cadw{padding:8px 10px;border-radius:9px;font-weight:600;background:var(--deep);color:#fff}.cadw.ok{background:light-dark(#1f7a4a,#1f7a4a)}.cadb{display:flex;flex-wrap:wrap;gap:8px}.cadb [hidden]{display:none}
+#cad{display:grid;gap:12px;padding:14px 16px 16px}#cad[hidden]{display:none}#cadR{display:grid;gap:12px}#cadR:empty{display:none}#cadR dl{gap:6px 14px;font-size:16px}#cadR .btn{justify-self:start}
 #labStage{position:sticky;top:0;z-index:3;background:var(--bg)}#labV{position:relative}#labC{display:block;width:100%;height:min(42dvh,520px);touch-action:pan-y;cursor:grab;background:#bfe3ee}
 #labTags span{position:absolute;top:0;margin:8px;padding:3px 10px;border-radius:7px;background:#ffffffe6;color:#10271a;font-weight:600;font-size:14px}
 #labV.duo #labC{height:min(42dvh,520px)}#labV.duo.duo2 #labC{height:clamp(280px,74dvh - 210px,760px)}#labTags em{position:absolute;font-size:13px;font-weight:600;font-style:normal;margin:6px;padding:2px 8px;border-radius:6px;background:#10271ab3;color:#fff}#labTags u{position:absolute;background:#fff}#labTwo{display:grid;gap:6px;padding:0 16px 8px}#labTwo[hidden]{display:none}#labPh{position:relative;padding:2px 16px 8px;scrollbar-width:none}#labPh::-webkit-scrollbar{display:none}
@@ -144,8 +151,17 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}d
 @media(min-width:760px){.pick{grid-template-columns:1fr 1fr}#labBody{grid-template-columns:1fr 1fr}}
 @media(max-height:560px){#labStage{position:static}}
 </style>
-<dialog id="lab" aria-label="Swing lab"><div class="bar"><h2>Swing lab</h2><button type="button" id="labX">Done</button></div><p id="labMsg" role="status">Loading the 3D swing…</p>
+<dialog id="lab" aria-label="Swing lab"><div class="bar"><h2>Swing lab</h2><button type="button" id="cadO" aria-pressed="false">Caddy mode</button><button type="button" id="labX">Done</button></div><p id="labMsg" role="status">Loading the 3D swing…</p>
 <div id="labMain" hidden>
+<div id="cad" hidden><div class="cad2"><div><h3>Your shot</h3>
+<label>Yards to go<input id="cadY" type="number" inputmode="numeric" min="1" max="350" placeholder="150"></label>
+<label>Slope<select id="cadU"><option value="0">Flat</option><option value="1">Uphill</option><option value="-1">Downhill</option></select></label><label id="cadFl" hidden>How many feet<input id="cadF" type="number" inputmode="numeric" min="0" max="200" placeholder="20"></label>
+<label>In the way<select id="cadW"><option value="">Nothing</option><option value="gap">Gap or water</option><option value="tree">Tall tree</option><option value="branch">Low branches</option></select></label><label id="cadGl" hidden>Yards to clear it<input id="cadG" type="number" inputmode="numeric" min="1" max="340" placeholder="120"></label>
+<div id="cadD" aria-live="polite"></div></div>
+<div><h3>How to hit it</h3>
+<label>Club<select id="cadC"></select></label><label>Shot<select id="cadS"></select></label><label>Swing<select id="cadZ"></select></label>
+<div id="cadR" aria-live="polite"></div></div></div>
+<div class="cadb"><button type="button" class="btn" id="cadGo">Show me the swing</button><button type="button" class="btn alt" id="cadP" hidden>Use caddy's pick</button></div></div>
 <div id="labStage"><div class="pick"><div><i style="background:#ffd23f"></i><select id="lab-a-club" aria-label="First swing club"></select><div class="seg" id="lab-a-grip" role="group" aria-label="First swing grip"><button type="button" data-v="0">Weak</button><button type="button" data-v="1">Neutral</button><button type="button" data-v="2">Strong</button></div></div>
 <div id="labB"><i style="background:#ff5fae"></i><select id="lab-b-club" aria-label="Second swing club"></select><div class="seg" id="lab-b-grip" role="group" aria-label="Second swing grip"><button type="button" data-v="0">Weak</button><button type="button" data-v="1">Neutral</button><button type="button" data-v="2">Strong</button></div></div></div>
 <div id="labV"><canvas id="labC" aria-label="3D swing. Drag to look around, pinch to zoom."></canvas><div id="labTags"></div><p id="labKey" hidden>White arrow: where the face points. Colored arrow: club path.</p></div>
@@ -749,9 +765,9 @@ $('mkb').addEventListener('change',e=>{const t=e.target;if(t.dataset.n){setMe({n
 $('mkOpen').onclick=()=>{$('mk').showModal();mk()};$('mkDone').onclick=()=>$('mk').close();$('mk').addEventListener('close',render);
 $('mkReset').onclick=()=>setMe(ME0);
 // ---- Swing lab: the 3D files load the first time it opens ----
-window.GolfBag={grip:()=>grip,rig:()=>golfer.rig,WATCHES,cheer,nameOf,friends:()=>FR,guest:()=>guest,turn:g=>{guest=g;stage();handDraw();dist()},lefty,S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,tall,rl,bench:id=>bench(id)?.y||100,mine:(id,g)=>guest?0:byGrip(id,GK[g])||all(id)};
+window.GolfBag={grip:()=>grip,rig:()=>golfer.rig,WATCHES,cheer,nameOf,friends:()=>FR,guest:()=>guest,turn:g=>{guest=g;stage();handDraw();dist()},lefty,S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,tall,rl,bench:id=>bench(id)?.y||100,inBag,mine:(id,g)=>guest?0:byGrip(id,GK[g])||all(id)};
 const need=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(f))};document.head.append(e)});let labUp=null;
-const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js?v=3')})().catch(e=>{labUp=null;throw e}));
+const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js?v=4')})().catch(e=>{labUp=null;throw e}));
 $('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
 $('labX').onclick=()=>$('lab').close();
 const go=id=>{if(location.hash.slice(1)!==id)location.hash=id;pickClub(id)};
