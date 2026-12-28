@@ -377,8 +377,8 @@ const headArt=(()=>{
   const burn=m.sides?[0,'M-19.700 78L-15.800 78L-16.300 86L-17 88L-18 86.500L-19.200 88.500Z','M-19.700 78L-15.600 78L-15.800 90L-16.800 93.500L-17.500 91.500L-18.400 93Z','M-19.800 78L-15.400 78Q-15 90-13.300 97L-14.500 100L-15.600 97.500L-17 98.500Z'][m.sides]:'';
   const eye=x=>`<ellipse cx="${x}" cy="82.600" rx="5.400" ry="3.600" fill="${ln}" opacity=".2"/><path d="M${x-3.7} 84.400Q${x} 81 ${x+3.7} 84.400Q${x} 87 ${x-3.7} 84.400Z" fill="#f1ece4"/><circle cx="${x}" cy="84.200" r="1.650" fill="${m.eyes}"/><circle cx="${x}" cy="84.200" r=".8" fill="#0c0a09"/><circle cx="${x+.6}" cy="83.600" r=".350" fill="#fff"/><path d="M${x-4} 84.300Q${x} 80.500 ${x+4} 84.200" stroke="#1c1512" stroke-width=".950" fill="none"/><path d="M${x-3.2} 86.200Q${x} 87.700 ${x+3.2} 86.200" stroke="${ln}" stroke-width=".500" opacity=".6" fill="none"/>`;
   const brow=m.hair===9||hc==='#e2e2df'?mix(sk,.5):mix(hc,.85);
-  const head=defs+`<ellipse cx="-19" cy="85" rx="3.500" ry="5" fill="${sk2}"/><ellipse cx="19" cy="85" rx="3.500" ry="5" fill="${sk}"/><path d="${FACE[m.shapeF]}" fill="${sk}"/><g clip-path="url(#${u}f)"><path d="M-22 60H-8Q-15 84-6 113H-22Z" fill="#00000014"/></g>`
-   +EXTRA(m.extra,sk)+eye(-7.5)+eye(7.5)+BROW(m.brows,brow)+`<path d="${NOSE[m.nose]}" stroke="${ln}" stroke-width="1.200" fill="none" stroke-linecap="round"/>`
+  const head=defs+`<ellipse cx="-19" cy="85" rx="3.500" ry="5" fill="${sk2}"/><ellipse cx="19" cy="85" rx="3.500" ry="5" fill="${sk}"/><path d="${FACE[m.shapeF]}" fill="${sk}"/>`+(m.flat?"":`<g clip-path="url(#${u}f)"><path d="M-22 60H-8Q-15 84-6 113H-22Z" fill="#00000014"/></g>`)
+   +EXTRA(m.extra,sk)+eye(-7.5)+eye(7.5)+BROW(m.brows,brow)+(m.flat?`<path d="M-2.300 91.200Q-1.500 90.500-.900 91.100M2.300 91.200Q1.500 90.500 .900 91.100" stroke="${ln}" stroke-width=".900" fill="none" stroke-linecap="round"/>`:`<path d="${NOSE[m.nose]}" stroke="${ln}" stroke-width="1.200" fill="none" stroke-linecap="round"/>`)
    +(m.face?`<g fill="${bc}">${facial(m.face,mix(bc,.8),mix(bc,.55),u+'f')}</g>`:'')+(m.face===14||m.face===2?'':'')+MOUTH(mix(sk,.42))[m.mouth]
    +(burn?`<g fill="${hc}" opacity=".92">${mir(`<path d="${burn}"/>`)}</g>`:'')
    +under(fill(tight(h.cl,(h.sd||'').replace('SKIN',sk))+tight(h.cl===2,h.f||''))+line(h.d)+hi(h.h)+(h.scalp?`<path d="${h.scalp}" fill="none" stroke="${mix(sk,.8)}" stroke-width="1.100"/>`:''))
@@ -769,7 +769,7 @@ $('mkReset').onclick=()=>setMe(ME0);
 // ---- Swing lab: the 3D files load the first time it opens ----
 window.GolfBag={grip:()=>grip,rig:()=>golfer.rig,WATCHES,cheer,nameOf,friends:()=>FR,guest:()=>guest,turn:g=>{guest=g;stage();handDraw();dist()},lefty,S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,tall,rl,bench:id=>bench(id)?.y||100,inBag,mine:(id,g)=>guest?0:byGrip(id,GK[g])||all(id)};
 const need=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(f))};document.head.append(e)});let labUp=null;
-const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js?v=5')})().catch(e=>{labUp=null;throw e}));
+const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js?v=7')})().catch(e=>{labUp=null;throw e}));
 $('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
 $('labX').onclick=()=>$('lab').close();
 const go=id=>{if(location.hash.slice(1)!==id)location.hash=id;pickClub(id)};
