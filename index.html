@@ -348,11 +348,14 @@ const CLO_OPT={
  patL:['Bottoms pattern',['Plain','Side stripe','Vertical stripes','Pinstripe','Polka dots','Gingham','Plaid','Argyle','Floral','Hawaiian','Camo','Diagonal','Gradient','Geometric']],
  shoes:['Shoes',['Classic','Golf shoes','Sneakers','High tops','Saddle shoes','Spikes','Boots']],
  socks:['Socks',['Ankle','Crew','Knee high','No-show']],
+ tuck:['Tuck',['Usual for this top','Tucked in','Untucked']],
  belt:['Belt',['Belt','No belt']],
  glove:['Glove',['No glove','Glove']]};
 const CLO_HEX=['#ffffff','#20262b','#8a949a','#1d5fa8','#8fc3e8','#17324f','#c92f1d','#f08a7a','#f0a3c4','#7a4fa3','#1f7a4a','#f2c53d','#f1ece0','#a98b62'];
+// Tops that hang over the waist unless you tuck them in
+const HANGS=['Hoodie','Rain jacket','Crewneck sweater','Bowling shirt','Sweater vest','Tank top','Quarter zip'],hangs=me=>me.tuck===2||(me.tuck!==1&&HANGS.includes(CLO_OPT.top[1][me.top]));
 const CLO_PAL={legs2:['Bottoms pattern color',CLO_HEX],shoes2:['Shoe accent',CLO_HEX],beltC:['Belt color',['#2a3439','#ffffff','#6b4a2f','#a98b62','#17324f','#c92f1d','#8a949a']],sockC:['Sock color',CLO_HEX]};
-const CLO_ME0={patL:0,shoes:0,socks:0,belt:0,legs2:'#17324f',shoes2:'#20262b',beltC:'#2a3439',sockC:'#ffffff'};
+const CLO_ME0={tuck:0,patL:0,shoes:0,socks:0,belt:0,legs2:'#17324f',shoes2:'#20262b',beltC:'#2a3439',sockC:'#ffffff'};
 // A pattern swatch with its own ground color, so any shape can be filled with url(#id)
 function cloPat(id,name,a,b){
  const t=(w,h,s,x='')=>`<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${x}><rect width="${w}" height="${h}" fill="${a}"/>${s}</pattern>`,B=`fill="${b}"`;
@@ -408,7 +411,7 @@ function cloArt(me,g){
   Boots:()=>`<path d="M-10 350H10L10 373Q13 378 19 379Q24 381 23 387H-12Q-12 370-10 350Z" fill="${m}" ${out}/><path d="M-10 350H10V356H-10.500Z" fill="${ac}" stroke="${ink}" stroke-width=".800"/><path d="M-6 360Q-8 372-7 382" stroke="#ffffff40" stroke-width="2" fill="none"/><path d="M-9 374Q0 378 9 373" stroke="#0003" stroke-width="1.200" fill="none"/>${sole(ink,3.5)}<rect x="-12" y="386" width="10" height="4.500" fill="${ink}"/>`}[K]())};
  const shoes=shoe(R,-1)+shoe(L,1);
  // ---- torso
- const loose=['Hoodie','Rain jacket','Crewneck sweater','Bowling shirt','Sweater vest','Tank top','Quarter zip'].includes(T),hem=loose?241:231,hx=hp+(loose?1.500:0);
+ const roomy=HANGS.includes(T),loose=hangs(me),hem=loose?(roomy?241:244):231,hx=hp+(loose?1.500:0);
  const lx=loose?2:0,ch=7+7*up-1.5*lo-4*fat,tr=f(117-5*up),wy=190+13*fat;
  const body=`M${f(hd-sh)} 137Q${f(hd-sh*.55)} ${tr} ${hd} 117Q${f(hd+sh*.55)} ${tr} ${f(hd+sh)} 131Q${f(CX+wa+ch)} 162 ${f(CX+wa+lx)} ${f(wy)}Q${f(CX+wa+lx)} 211 ${f(CX+hx)} 229V${hem}${loose?`Q${CX} ${hem+5} ${f(CX-hx)} ${hem}`:`H${f(CX-hx)}`}V229Q${f(CX-wa-lx)} 211 ${f(CX-wa-lx)} ${f(wy)}Q${f(CX-wa-ch)} 166 ${f(hd-sh)} 137Z`;
  const special=P==='Color block'||P==='Chest stripe'||P==='Plain',vest=T==='Sweater vest';
@@ -417,7 +420,7 @@ function cloArt(me,g){
  const chest=P==='Color block'?`<path d="M100 100H300V158Q${CX} 164 100 158Z" fill="${t2}"/>`:P==='Chest stripe'?`<path d="M100 154H300V170H100Z" fill="${t2}"/><path d="M100 174H300" stroke="${t2}" stroke-width="2.500"/>`:'';
  const w2=f(CX+wa),w1=f(CX-wa);
  // muscle and soft weight under the cloth; roomy tops show less of it
- const mo=(up-.12)*(loose&&T!=='Tank top'?.45:1),pe=mo*(1-Math.min(.75,cv*.75)),n2=v=>Math.max(0,v).toFixed(2);
+ const mo=(up-.12)*(roomy&&T!=='Tank top'?.45:1),pe=mo*(1-Math.min(.75,cv*.75)),n2=v=>Math.max(0,v).toFixed(2);
  const build=(mo>0?`<g fill="none" stroke="#000" stroke-linecap="round"><path d="M${f(hd-sh*.74)} 152Q${f(hd-sh*.6)} 171 ${f(hd-4)} 164M${f(hd+sh*.74)} 149Q${f(hd+sh*.6)} 169 ${f(hd+4)} 164" stroke-width="2.600" opacity="${n2(pe*.3)}"/><path d="M${hd} 138Q${hd} 152 ${hd} 163" stroke-width="2" opacity="${n2(pe*.2)}"/><path d="M${f(CX)} 172V214M${f(CX-13)} 183h9M${f(CX+4)} 183h9M${f(CX-12)} 197h8M${f(CX+4)} 197h8" stroke-width="1.700" opacity="${n2((mo-.25)*.24)}"/><path d="M${f(CX-wa*.86)} 172Q${f(CX-wa*.72)} 192 ${f(CX-wa*.62)} 212M${f(CX+wa*.86)} 170Q${f(CX+wa*.72)} 192 ${f(CX+wa*.62)} 212" stroke-width="3" opacity="${n2(mo*.13)}"/></g><path d="M${f(hd-sh*.6)} 148Q${f(hd-sh*.42)} 140 ${f(hd-sh*.2)} 148" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${n2(mo*.13)}"/>`:'')+(fat>.1?`<path d="M${f(CX-wa*.8)} 210Q${CX} ${f(224+3*fat)} ${f(CX+wa*.8)} 209" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round" opacity="${n2(fat*.15)}"/><path d="M${f(CX-wa*.45)} 186Q${f(CX-wa*.5)} 200 ${f(CX-wa*.36)} 210" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity="${n2(fat*.1)}"/>`:'');
  const folds=`<path d="M${f(hd+sh*.42)} 110Q${f(CX+wa*.62)} 170 ${f(CX+wa*.42)} 250H${CX+90}V110Z" fill="#00000017"/><path d="M${f(hd+sh*.8)} 110Q${f(CX+wa*.86)} 176 ${f(CX+wa*.74)} 250H${CX+90}V110Z" fill="#00000014"/><path d="M${f(hd-sh*.72)} 128Q${f(CX-wa*.8)} 170 ${f(CX-wa*.7)} 214" stroke="#ffffff12" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${w2} 196Q${f(CX+wa*.55)} 206 ${f(CX+wa*.2)} 205M${w1} 204Q${f(CX-wa*.6)} 214 ${f(CX-wa*.25)} 213M${f(hd+sh*.72)} 150Q${f(hd+sh*.5)} 162 ${f(hd+sh*.3)} 164M${f(hd-sh*.74)} 154Q${f(hd-sh*.55)} 165 ${f(hd-sh*.36)} 167" stroke="#0000001f" stroke-width="2" fill="none" stroke-linecap="round"/>${cv>.12?`<path d="M${f(hd-27*b)} 166q${f(12*b)} 10 ${f(25*b)} 1q${f(14*b)} 9 ${f(27*b)}-2" stroke="#000" opacity="${f(Math.min(.2,cv*.15)*10)/10}" stroke-width="2.200" fill="none" stroke-linecap="round"/>`:''}${build}`;
  const lite=tc==='#ffffff'||tc==='#f1ece0',seam=lite?'#0000003d':'#0000004d',btn=lite?'#7d888f':'#fff',dot=(x,y)=>`<circle cx="${f(x)}" cy="${f(y)}" r="1.300" fill="${btn}" stroke="#0004" stroke-width=".400"/>`;
@@ -449,7 +452,7 @@ function cloArt(me,g){
  // waist: belt, plain waistband, or nothing when the top hangs over it
  const band=skirt||B==='Leggings'||B==='Joggers'||me.belt===1?mix(bc,.82):me.beltC||ink,isBelt=band===(me.beltC||ink)&&!skirt&&me.belt!==1&&B!=='Leggings'&&B!=='Joggers';
  const waist=loose?'':`<path d="M${f(CX-hp)} 225H${f(CX+hp)}V232H${f(CX-hp)}Z" fill="${band}"/><path d="M${f(CX+hp*.4)} 225H${f(CX+hp)}V232H${f(CX+hp*.4)}Z" fill="#00000024"/>${isBelt?`<rect x="${CX-4.500}" y="224.500" width="9" height="8" rx="1.500" fill="none" stroke="#cfd6da" stroke-width="1.700"/>${[-.62,.62].map(k=>`<rect x="${f(CX+k*hp-1.500)}" y="224" width="3" height="9" fill="${mix(bc,.86)}"/>`).join('')}`:B==='Joggers'?`<path d="M${CX-2} 231q-3 8-1 13M${CX+2} 231q3 7 2 11" stroke="#fff" stroke-width="1.400" fill="none"/>`:''}`;
- const torso=`${td}${dd?`<defs>${dd}</defs>`:''}<clipPath id="${u}t"><path d="${shp}"/></clipPath>${skinUp}${loose?`<path d="M${f(CX-hx)} 240Q${CX} 249 ${f(CX+hx)} 240V236H${f(CX-hx)}Z" fill="#00000024"/>`:''}<path d="${shp}" fill="${base}"/><g clip-path="url(#${u}t)">${chest}${inner}${armH}</g>${over}${waist}`;
+ const torso=`${td}${dd?`<defs>${dd}</defs>`:''}<clipPath id="${u}t"><path d="${shp}"/></clipPath>${skinUp}${loose?`<path d="M${f(CX-hx)} 240Q${CX} 249 ${f(CX+hx)} 240V236H${f(CX-hx)}Z" fill="#00000024"/>`:''}<path d="${shp}" fill="${base}"/><g clip-path="url(#${u}t)">${chest}${inner}${armH}</g>${loose?over:''}${loose&&!roomy?`<path d="M${f(CX-hx+1)} 240.500Q${CX} 245.500 ${f(CX+hx-1)} 240.500" stroke="${seam}" stroke-width=".900" fill="none"/><path d="M${f(CX-hx+1.500)} 244l1-9M${f(CX+hx-1.500)} 244l-1-9" stroke="${seam}"/>`:loose?'':`<path d="M${f(CX-hp*.7)} 224q3-7 1-12M${f(CX-hp*.3)} 224q2-5 0-9M${f(CX+hp*.35)} 224q-2-6 0-10M${f(CX+hp*.72)} 224q-3-7-1-12" stroke="#0000001f" stroke-width="1.600" fill="none" stroke-linecap="round"/>`}${waist}`;
  // ---- what the arm painter needs
  const len=/^(Sleeveless|Tank top)$/.test(T)?0:/^(Long sleeve|Long sleeve tee|Quarter zip|Hoodie|Rain jacket|Crewneck sweater)$/.test(T)?.9:T==='Bowling shirt'?.48:T==='Button-up'?.44:T==='T-shirt'||T==='Mock neck'?.42:.45;
  const main=vest?under:P==='Color block'?t2:tf,sleeve={len,fill:main,shade:vest?mix(under,.84):P==='Color block'?mix(t2,.84):dd?`url(#${u}pd)`:mix(tc,.84),cuff:/Hoodie|Crewneck|Quarter/.test(T)?mix(tc,.82):T==='Rain jacket'||T==='Bowling shirt'||T==='Long sleeve tee'?t2:/^(Polo|Mock neck)$/.test(T)?mix(P==='Color block'?t2:tc,.86):vest?mix(under,.9):'',puff:{Hoodie:2.5,'Crewneck sweater':2,'Rain jacket':2,'Quarter zip':1,'Bowling shirt':2.5,'Button-up':1.5}[T]||0};
@@ -594,14 +597,14 @@ function render(){const c=cur(),k=key(c),[use,st,ball,hands,tips,miss]=T[c.id].s
 
 function pickClub(id){if(!C.some(c=>c.id===id))return;keep();sel=id;const c=cur();render();const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').clientWidth/2+b.offsetWidth/2}
 // ---- Golfer maker: one tab at a time, every choice shown as a picture on your own golfer ----
-const TABS=[['Body',['skin','bld','shp','mus','extra']],['Hair',['hairC','hair','sides']],['Beard',['face','beardC2','beardC']],['Face',['eyes','shapeF','brows','nose','mouth']],['Hats',['hatC','hat']],['Extras',['specs','specsC','ear','glove']],['Top',['topC','top','pat','top2']],['Bottoms',['legsC','legs','patL','legs2','belt','beltC']],['Shoes',['shoesC','shoes','shoes2','socks','sockC']]];
+const TABS=[['Body',['skin','bld','shp','mus','extra']],['Hair',['hairC','hair','sides']],['Beard',['face','beardC2','beardC']],['Face',['eyes','shapeF','brows','nose','mouth']],['Hats',['hatC','hat']],['Extras',['specs','specsC','ear','glove']],['Top',['topC','top','tuck','pat','top2']],['Bottoms',['legsC','legs','patL','legs2','belt','beltC']],['Shoes',['shoesC','shoes','shoes2','socks','sockC']]];
 const HEADK=new Set(['hair','sides','face','extra','shapeF','hat','specs','ear']),ZOOM=new Set(['brows','nose','mouth']);
 let tab=0;
-const needs=(k,me)=>!((k==='top2'&&!me.pat&&!['Rain jacket','Bowling shirt','Long sleeve tee'].includes(OPT.top[1][me.top]))||((k==='socks'||k==='sockC')&&['Pants','Joggers','Leggings'].includes(OPT.legs[1][me.legs]))||(k==='hairC'&&me.hair===9&&(!me.face||me.beardC2))||(k==='legs2'&&!me.patL)||(k==='hatC'&&me.hat===4)||(k==='beardC'&&!me.beardC2)||(k==='specsC'&&!me.specs)||(k==='beltC'&&me.belt===1)||(k==='beardC2'&&!me.face));
+const needs=(k,me)=>!((k==='top2'&&!me.pat&&!['Rain jacket','Bowling shirt','Long sleeve tee'].includes(OPT.top[1][me.top]))||((k==='socks'||k==='sockC')&&['Pants','Joggers','Leggings'].includes(OPT.legs[1][me.legs]))||(k==='hairC'&&me.hair===9&&(!me.face||me.beardC2))||(k==='legs2'&&!me.patL)||(k==='hatC'&&me.hat===4)||(k==='beardC'&&!me.beardC2)||(k==='specsC'&&!me.specs)||((k==='beltC'||k==='belt')&&hangs(me))||(k==='beltC'&&me.belt===1)||(k==='beardC2'&&!me.face));
 function tile(k,i){const me={...S.me,[k]:i};if(k==='hair'||k==='sides'||k==='shapeF'||k==='extra'||k==='brows')me.hat=4;if(ZOOM.has(k)||k==='extra')me.specs=0;
  const flip=lefty()?'transform="scale(-1 1)"':'';
  if(HEADK.has(k)||ZOOM.has(k)){const h=headArt(me,'t'+uid++),z=ZOOM.has(k)?'-20 68 40 40':k==='hair'?'-44 34 88 88':'-35 38 70 74';return`<svg viewBox="${z}" aria-hidden="true"><g ${flip}>${h.back}<path d="M-8 96h16v30h-16z" fill="${mix(me.skin,.82)}"/>${h.locks}${h.head}</g></svg>`}
- const V={top:'136 108 126 132',pat:'136 108 126 132',legs:'130 218 140 176',patL:'130 218 140 176',belt:'150 200 100 50',shoes:'132 340 136 58',socks:'132 300 136 98'}[k];if(!V)return'';
+ const V={top:'136 108 126 132',pat:'136 108 126 132',tuck:'146 172 108 92',legs:'130 218 140 176',patL:'130 218 140 176',belt:'150 200 100 50',shoes:'132 340 136 58',socks:'132 300 136 98'}[k];if(!V)return'';
  const f=lefty()?'transform="translate(400 0) scale(-1 1)"':'';return`<svg viewBox="${V}" aria-hidden="true"><g ${f}>${golfer(C.find(c=>c.id==='7i'),me,1)}</g></svg>`}
 const colorRow=(k,me)=>{const p=PAL[k];return`<div class="row"><b>${p[0]}</b><div class="sw">${p[1].map(h=>`<button type="button" data-k="${k}" data-c="${h}" style="background:${h}" aria-label="${p[0]} ${h}" aria-pressed="${me[k]===h}"></button>`).join('')}<label class="any" title="Any color"><input type="color" id="c-${k}" data-k="${k}" value="${me[k]}" aria-label="${p[0]}, any color">Any</label></div></div>`};
 const slideRow=(k,me)=>{const[l,a,z]=SLIDE[k];return`<div class="row"><b>${l}</b><input class="sl" type="range" id="s-${k}" data-k="${k}" min="0" max="100" value="${me[k]}" aria-label="${l}, ${a} to ${z}" style="--v:${me[k]}%"><div class="ends"><span>${a}</span><span>${z}</span></div></div>`};
@@ -618,7 +621,7 @@ $('mkb').addEventListener('change',e=>{if(e.target.type==='range'){if(live)save(
 $('mkOpen').onclick=()=>{$('mk').showModal();mk()};$('mkDone').onclick=()=>$('mk').close();$('mk').addEventListener('close',render);
 $('mkReset').onclick=()=>setMe(ME0);
 // ---- Swing lab: the 3D files load the first time it opens ----
-window.GolfBag={S:()=>S,C,OPT,mix,headArt,cloArt,cloPat,phys,armOf,rl,lefty,bench:id=>bench(id)?.y||100,mine:(id,g)=>byGrip(id,GK[g])||all(id)};
+window.GolfBag={S:()=>S,C,OPT,mix,headArt,cloArt,hangs,cloPat,phys,armOf,rl,lefty,bench:id=>bench(id)?.y||100,mine:(id,g)=>byGrip(id,GK[g])||all(id)};
 const need=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(f))};document.head.append(e)});let labUp=null;
 const loadLab=()=>labUp||(labUp=(async()=>{if(!window.THREE)await need('three.min.js');await need('swinglab.js')})().catch(e=>{labUp=null;throw e}));
 $('labOpen').onclick=async()=>{$('lab').showModal();$('lab').scrollTop=0;$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent='Loading the 3D swing…';try{await loadLab();$('labMsg').hidden=true;$('labMain').hidden=false;openLab(sel,grip+1)}catch(e){$('labMain').hidden=true;$('labMsg').hidden=false;$('labMsg').textContent=e.message.endsWith('.js')?"Couldn't load the 3D swing. Check your connection and try again.":"This browser couldn't start the 3D view."}};
