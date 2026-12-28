@@ -655,7 +655,7 @@ function golfer(c,me,only,k=1){
  <g data-r="arms">${arms([hx,hy],[bx,by],s1,null,s2,null)}</g></g><circle data-r="ball" cx="${CX+c.b*k+4}" cy="${c.by}" r="6.5" fill="#fff" stroke="#2a3439"/>`}
 
 // Everyone else in the shared bin, standing behind you. They cheer when you hit one, and a tap starts a match
-let FR=[];const NAMES={MPoretz:'Millie',DPoretz:'David',Th0rxbt:'Thor',MPheng:'Malynn'},nameOf=n=>NAMES[n]||n;
+let FR=[];const NAMES={MPoretz:'Max',DPoretz:'David',Th0rxbt:'Thor',MPheng:'Malynn'},nameOf=n=>NAMES[n]||n;
 function fans(){const L=FR.filter(f=>f.n!==guest?.n).concat(guest?[{n:myName,S}]:[]).slice(0,8),n=L.length;if(!n)return'';const far=n>4,w=far?Math.ceil(n/2):n;
  return`<g id="fans">${L.map((f,i)=>{const row=far&&i<n-w?1:0,k=(row?.33:.4)*tallOf(f.S),c=row?n-w:w,j=row?i:i-(far?n-w:0),x=c===1?66:33+j*(86/(c-1||1))+(row?8:0),y=row?318:c>2&&j%2?346:352,X=lefty()?400-x:x;return`<g data-fan="${f.n}" role="button" tabindex="0" aria-label="Play a match with ${nameOf(f.n)}"><g transform="translate(${X.toFixed(1)} ${y})"><g class="fan" style="animation-delay:${(i*.13)%.5}s"><g transform="scale(${k.toFixed(3)}) translate(-200 -390)"><ellipse cx="200" cy="390" rx="62" ry="8" fill="#0003"/>${fan(f.S.me)}</g></g>${row?'':`<text y="15" text-anchor="middle" fill="#fff" style="font-size:${n>3?11:13}px;font-weight:600">${nameOf(f.n)}</text>`}<rect x="-20" y="${-150*k/.4}" width="40" height="${150*k/.4+18}" fill="transparent"/></g></g>`}).join('')}</g>`}
 let myName='';const fan=me=>{const h=headArt(me,'t'+uid++),at='transform="translate(200 112) scale(1.12) translate(0 -112)"';return`${h.back?`<g ${at}>${h.back}</g>`:''}${golfer(C.find(c=>c.id==='7i'),me,2)}<g ${at}>${h.locks}${h.head}</g>`};
