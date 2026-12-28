@@ -5,7 +5,7 @@ window.GolfBag.hands={"w":{"m":[["pf/p/1/+zv/k/13+9P/r/2D+pP8UAF/+zv8UAFn+9P8UAG
 const T=window.THREE,B=window.GolfBag,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rad=Math.PI/180,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),YD=.9144;
 
 // ---------- Ball flight: drag and lift tuned to published TrackMan averages ----------
-const KIND={driver:{la:13,rpm:2600,sl:13.5,k:.85,lie:50,L:1.06,lean:-3,tee:.05,top:-268},wood:{la:12.5,rpm:3600,sl:17,k:.8,lie:54,L:1.0,lean:2,top:-264},hybrid:{la:14.5,rpm:4400,sl:20,k:.78,lie:57,L:.93,lean:4,top:-260},long:{la:13.5,rpm:4500,sl:20,k:.76,lie:59,L:.90,lean:5,top:-258},mid:{la:17,rpm:5900,sl:24,k:.75,lie:61,L:.86,lean:6,top:-255},short:{la:21.5,rpm:7300,sl:31,k:.74,lie:63,L:.83,lean:6,top:-250},wedge:{la:28,rpm:8700,sl:42,k:.72,lie:64,L:.80,lean:6,top:-242},putter:{la:0,rpm:0,sl:3,k:.9,lie:71,L:.78,lean:1,top:0}};
+const KIND={driver:{la:13,rpm:2600,sl:13.5,k:.85,lie:47,hz:.05,L:1.06,lean:-3,tee:.05,top:-268},wood:{la:12.5,rpm:3600,sl:17,k:.8,lie:52,hz:.03,L:1.0,lean:2,top:-264},hybrid:{la:14.5,rpm:4400,sl:20,k:.78,lie:57,L:.93,lean:4,top:-260},long:{la:14,rpm:5300,sl:20,k:.76,lie:59,L:.90,lean:5,top:-258},mid:{la:17.5,rpm:7000,sl:24,k:.75,lie:61,L:.86,lean:6,top:-255},short:{la:21.5,rpm:8300,sl:31,k:.74,lie:63,L:.83,lean:6,top:-250},wedge:{la:26,rpm:9200,sl:42,k:.72,lie:64,L:.80,lean:6,top:-242},putter:{la:0,rpm:0,sl:3,k:.9,lie:71,L:.78,lean:1,top:0}};
 const SHOT={chip:{la:24,rpm:3200,sl:36,yd:18,roll:1.2,lean:10},pitch:{la:34,rpm:5500,sl:44,yd:42,roll:.25,lean:6},flop:{la:54,rpm:4500,sl:62,yd:20,roll:.12,lean:0},bunker:{la:44,rpm:4200,sl:55,yd:15,roll:.25,lean:0},punch:{la:8.5,rpm:4600,sl:20,yd:125,roll:.16,lean:11}};
 const spec=c=>{const k=c.kind==='shot'?(c.id==='punch'?'mid':'wedge'):c.kind,o={...KIND[k],kind:k};return c.kind==='shot'?{...o,...SHOT[c.id]}:o};
 function fly(v0,la,az,rpm,axis,keep){const m=.0459,A=Math.PI*.02135**2,ca=Math.cos(la*rad);let vx=v0*ca*Math.cos(az*rad),vy=v0*Math.sin(la*rad),vz=v0*ca*Math.sin(az*rad),x=0,y=0,z=0,w=rpm*2*Math.PI/60,t=0,h=0,P=keep?[[0,0,0,0]]:0;const dt=v0<25?.008:.02,sa=Math.sin(axis*rad),co=Math.cos(axis*rad);
@@ -29,7 +29,7 @@ function shapeName(r){if(r.putt)return Math.abs(r.dir)<.4?'On line':r.dir>0?'Mis
 
 // ---------- The swing: key positions through time, joined by smooth curves ----------
 // t, hands x y z, club angle in the swing plane (0 down, -180 up, -270 back over the shoulder), face roll, pelvis turn, chest turn, forward bend, side bend, sway, heel lift
-const FULL=top=>[[0,0,0,0,0,0,0,3,35,-4,0,0],[.30,-.21,.05,-.01,-84,34,-13,-38,35,-3,-.015,0],[.52,-.50,.40,-.20,-178,46,-32,-68,35,-1,-.025,0],[.88,-.30,.84,-.46,top,50,-46,-93,34,2,-.03,0],[1.0,-.47,.40,-.24,top+62,50,-8,-64,35,-5,.015,.0],[1.085,-.19,.05,-.09,-96,38,22,-14,35,-10,.05,.01],[1.13,.06,.01,-.01,0,0,40,20,34,-13,.07,.03],[1.175,.27,.12,-.11,86,-36,54,44,32,-13,.085,.05],[1.27,.46,.46,-.32,178,-52,70,78,25,-10,.10,.10],[1.48,.22,.86,-.62,262,-54,86,104,12,-3,.12,.15],[1.75,.12,.80,-.70,300,-54,92,112,8,0,.13,.17]];
+const FULL=top=>[[0,0,0,0,0,0,0,3,35,-8,0,0],[.30,-.21,.05,-.01,-84,34,-13,-38,35,-7,-.022,0],[.52,-.50,.40,-.20,-178,46,-31,-68,35,-6,-.034,0],[.88,-.30,.84,-.46,top,50,-42,-96,34,-4,-.016,0],[1.0,-.47,.40,-.24,top+62,50,-6,-54,35,-9,.045,.0],[1.085,-.19,.05,-.09,-96,38,27,4,35,-15,.092,.01],[1.13,.06,.01,-.01,0,0,40,30,33,-17,.108,.03],[1.175,.27,.12,-.11,86,-36,50,52,31,-17,.118,.05],[1.27,.46,.46,-.32,178,-52,66,80,24,-12,.128,.10],[1.48,.22,.86,-.62,262,-54,84,102,12,-3,.135,.15],[1.75,.12,.80,-.70,300,-54,90,110,8,0,.14,.17]];
 const SWING={
  pitch:[[0,0,0,0,0,0,0,3,34,-4,.02,0],[.28,-.19,.05,-.01,-78,28,-8,-30,34,-3,.015,0],[.62,-.43,.31,-.16,-160,40,-20,-55,34,-1,.01,0],[.80,-.32,.17,-.10,-128,38,-2,-34,34,-5,.03,0],[.92,-.12,.03,-.05,-66,24,14,-6,34,-8,.045,.01],[1.0,.05,.01,-.01,0,0,24,12,34,-9,.055,.02],[1.09,.25,.12,-.09,62,-20,36,34,32,-8,.065,.04],[1.28,.41,.36,-.26,128,-34,50,58,27,-5,.075,.06],[1.6,.42,.38,-.28,136,-34,52,60,26,-4,.075,.06]],
  chip:[[0,.02,0,0,0,0,4,5,34,-5,.04,0],[.34,-.17,.03,-.01,-34,6,-1,-14,34,-4,.04,0],[.52,-.22,.05,-.02,-46,8,-2,-19,34,-4,.04,0],[.70,-.08,.01,-.01,-24,5,6,-4,34,-5,.045,0],[.80,.05,0,0,0,0,11,8,34,-6,.05,.0],[.92,.20,.04,-.03,24,-5,18,20,33,-5,.055,.01],[1.15,.27,.08,-.06,36,-8,22,26,32,-5,.055,.01],[1.6,.27,.08,-.06,36,-8,22,26,32,-5,.055,.01]],
@@ -42,6 +42,7 @@ const curve=(K,c,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b
  const u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*a[c]+(u3-2*u2+u)*h*m(i)+(-2*u3+3*u2)*b[c]+(u3-u2)*h*m(i+1)};
 const dirV=(az,el)=>V(Math.cos(el*rad)*Math.cos(az*rad),Math.sin(el*rad),Math.cos(el*rad)*Math.sin(az*rad));
 const FC=V(0,-.006,.045); // center of the face, in the clubhead's own frame
+const ARM=164; // lead elbow, in degrees, from address until just after impact
 class Swing{
  constructor(o){this.o=o;const c=o.club,sp=this.sp=spec(c),r=this.r=strike(o),ex=o.boost||1,base={...strike({...o,grip:1,face:0,path:0})};
   this.face=r.face*ex;this.pathA=r.path*ex;const id=c.kind==='shot'?c.id:c.kind;
@@ -51,17 +52,30 @@ class Swing{
   const k=this.k=B.tall();this.scale=.0048*k;this.half=c.s*this.scale;this.lie=sp.lie;this.L=sp.L;this.a0=-sp.lean;
   // the grip turns the hands on the handle: the face rides more open (weak) or closed (strong) all swing
   this.twist=o.grip===1?0:(o.grip?-1:1)*(id==='putter'?0:20);
-  this.d0=V(0,-Math.sin(sp.lie*rad),Math.cos(sp.lie*rad));this.ballX=c.b*this.scale;this.bz=.42+sp.L*Math.cos(sp.lie*rad);
-  this.az=this.pathA;this.el=id==='driver'?1.5:0;this.x1=dirV(this.az,this.el);this.ball=V(this.ballX,(sp.tee||0)+.0213,this.bz);this.base=V(0,.78,.42);
+  this.d0=V(0,-Math.sin(sp.lie*rad),Math.cos(sp.lie*rad));this.ballX=c.b*this.scale;const hz=.42+(sp.hz||0)*k;this.bz=hz+sp.L*Math.cos(sp.lie*rad);
+  this.az=this.pathA;this.el=id==='driver'?1.5:0;this.x1=dirV(this.az,this.el);this.ball=V(this.ballX,(sp.tee||0)+.0213,this.bz);this.base=V(0,.78,hz);
+   const ph=B.phys&&B.phys(B.S().me);this.ax=ph?ph.ax*.0046*k**.75*1.06:.185;this.bendA=this.bendI=0;
   this.addr=V();for(let n=0;n<4;n++){const h=this.club(this.ti);this.base.add(this.contact().sub(h.fc));const q=this.club(0);this.addr.add(this.contact().add(V(-.012,0,0)).sub(q.fc))}
-  // find the bend that puts the shoulders as far from the hands, in arm lengths, as on the 5 ft 10 golfer
-  this.fb=0;if(this.k!==1){const h=this.club(0).G,reach=(k,x)=>{const f=(this.K[0][8]+x)*rad,q=f/(35*rad),y=k*(.95-.05*q+.46*Math.cos(f)),z=k*(-.16*q+.46*Math.sin(f));return Math.hypot(y-h.y,z-h.z)/k},want=reach(1,0);let best=9;for(let x=-24;x<=20;x+=.25){const e=Math.abs(reach(this.k,x)-want)+Math.abs(x)*.0004;if(e<best){best=e;this.fb=x}}}
   // steer the plane until the clubhead's true path at impact matches
   for(let n=0;n<5;n++){const a=this.club(this.ti-.002).fc,b=this.club(this.ti+.002).fc,d=b.sub(a),az=Math.atan2(d.z,d.x)/rad;this.az+=this.pathA-az;this.x1=dirV(this.az,this.el);this.base.add(this.contact().sub(this.club(this.ti).fc))}
   const a=this.club(this.ti-.002).fc,b=this.club(this.ti+.002).fc,d=b.clone().sub(a);this.attack=Math.atan2(d.y,Math.hypot(d.x,d.z))/rad;this.headSpeed=d.length()/.004;
-  this.path=Array.from({length:141},(_,i)=>this.club(this.T*i/140).fc)}
+   if(id!=='putter')this.fitArms();
+   this.path=Array.from({length:141},(_,i)=>this.club(this.T*i/140).fc)}
+ // The lead arm stays long, as good players keep it. First stand the golfer up or bend them over so the
+ // arm reaches the club at address and at impact, then widen the hand path in between.
+ fitArms(){const k=this.k,U=.30*k,F=.275*k,far=a=>Math.sqrt(U*U+F*F-2*U*F*Math.cos(a*rad)),W=B.hands[['w','n','s'][this.o.grip]].w,want=far(ARM);
+  const gap=(t,c=this.club(t))=>{const b=this.body(t),v=c.G.clone().addScaledVector(c.xs,W[0][0]/100).addScaledVector(c.D,W[0][1]/100).addScaledVector(c.zs,W[0][2]/100).sub(b.sh(1));return v};
+  for(const[key,t]of[['bendA',0],['bendI',this.ti]]){const c=this.club(t);let best=9,at=0;for(let x=-16;x<=4;x+=.5){this[key]=x;const e=Math.abs(gap(t,c).length()-want)+Math.abs(x)*.0008;if(e<best){best=e;at=x}}this[key]=at}
+  const N=200,end=this.ti+.10,raw=[],soft=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};
+  for(let i=0;i<=N;i++){const t=this.T*i/N,v=gap(t),l=v.length(),w=soft(0,.14,t)*(t<this.ti?1-soft(this.ti-.03,this.ti-.006,t):soft(this.ti+.006,this.ti+.05,t)*(1-soft(end-.03,end+.12,t)));const c=this.club(t),b=this.body(t),s1=b.sh(1),s2=b.sh(-1),off=i=>V().addScaledVector(c.xs,W[i][0]/100).addScaledVector(c.D,W[i][1]/100).addScaledVector(c.zs,W[i][2]/100),o1=off(0),o2=off(1),G=c.G.clone(),lim=(U+F)*.985+.015*k;
+   // move the hands out until the lead arm is long, without pulling the trail arm off its shoulder
+   if(w>0&&l<want)for(let q=0;q<60;q++){const a=G.clone().add(o1).sub(s1);if(a.length()<want)G.copy(s1).addScaledVector(a.normalize(),want).sub(o1);const e=G.clone().add(o2).sub(s2);if(e.length()>lim)G.copy(s2).addScaledVector(e.normalize(),lim).sub(o2)}
+   const o=G.sub(c.G).multiplyScalar(w);raw.push(o)}
+  this.wide=raw.map((_,i)=>{const o=V();let n=0;for(let j=-4;j<=4;j++){const q=raw[clamp(i+j,0,N)],w=Math.exp(-j*j/5);o.addScaledVector(q,w);n+=w}return o.multiplyScalar(1/n)});
+  // smoothing must not move the club at the ball
+  this.wide.forEach((v,i)=>{const d=Math.abs(this.T*i/N-this.ti);v.multiplyScalar(soft(.006,.024,d)*soft(0,.05,this.T*i/N))})}
  contact(){return this.ball.clone().add(V(-.0213,0,0))}
- club(t){const K=this.K,g=i=>curve(K,i,t),w=t<this.ti?clamp(1-t/(this.ti*.9),0,1):0;const G=V(g(1),g(2),g(3)).multiplyScalar(this.k).add(this.base).addScaledVector(this.addr,w*w*(3-2*w));
+ club(t){const K=this.K,g=i=>curve(K,i,t),w=t<this.ti?clamp(1-t/(this.ti*.9),0,1):0;const G=V(g(1),g(2),g(3)).multiplyScalar(this.k).add(this.base).addScaledVector(this.addr,w*w*(3-2*w));if(this.wide){const f=clamp(t/this.T,0,1)*(this.wide.length-1),i=Math.min(this.wide.length-2,Math.floor(f));G.addScaledVector(this.wide[i],1-f+i).addScaledVector(this.wide[i+1],f-i)}
   const a=(g(4)+this.a0*(.4+.6*clamp(t/this.ti,0,1)))*rad,D=this.d0.clone().multiplyScalar(Math.cos(a)).addScaledVector(this.x1,Math.sin(a)).normalize(),X=this.d0.clone().multiplyScalar(-Math.sin(a)).addScaledVector(this.x1,Math.cos(a));X.addScaledVector(D,-X.dot(D)).normalize();
   const u=t/this.ti,tw=t<=this.ti?this.twist*Math.sin(Math.PI*clamp(Math.min(1,u*1.15),0,1)**.8):-this.twist*-.6*clamp((t-this.ti)/.12,0,1);
   const turnTo=this.face/Math.sin(this.lie*rad),near=t<=this.ti?clamp((u-.86)/.14,0,1):1-clamp((t-this.ti)/.25,0,1)*.5;
@@ -69,12 +83,15 @@ class Swing{
   const roll=(g(5)+tw+(turnTo-flatX*(1-Math.min(1,Math.abs(t-this.ti)/.05)))*near)*rad;X.applyAxisAngle(D,roll);
   const xs=X.clone().negate(),zs=V().crossVectors(xs,D),l=this.lie*rad,Yh=D.clone().multiplyScalar(-Math.sin(l)).addScaledVector(zs,Math.cos(l)),Zh=V().crossVectors(X,Yh),E=G.clone().addScaledVector(D,this.L);
   const fc=E.clone().addScaledVector(X,FC.x).addScaledVector(Yh,FC.y).addScaledVector(Zh,FC.z);return{G,D,X,xs,zs,Yh,Zh,E,fc}}
- pose(t){const K=this.K,g=i=>curve(K,i,t),c=this.club(t),W=B.hands[['w','n','s'][this.o.grip]].w,kh=this.k,pel=g(6),tho=g(7),fb=(g(8)+this.fb*(1-.85*clamp((t-this.ti-.05)/.4,0,1)))*rad,sb=g(9)*rad,sway=g(10)*kh,heel=g(11);
-  const spine=V(Math.sin(sb),Math.cos(fb)*Math.cos(sb),Math.sin(fb)*Math.cos(sb)).normalize(),fbA=fb/ (35*rad),P=V(sway,kh*(.90+.05*(1-fbA)),-.16*fbA*kh),up=V(0,1,0);
-  const frame=(ax,turn)=>{const x=V(1,0,0);x.addScaledVector(ax,-x.dot(ax)).normalize();x.applyAxisAngle(ax,turn*rad);return{y:ax,x,z:V().crossVectors(x,ax)}};
-  const pax=up.clone().lerp(spine,.55).normalize(),pf=frame(pax,pel),cf=frame(spine,tho),chest=P.clone().addScaledVector(spine,.46*kh);
-  const wr=i=>c.G.clone().addScaledVector(c.xs,W[i][0]/100).addScaledVector(c.D,W[i][1]/100).addScaledVector(c.zs,W[i][2]/100),ax=this.ax||.185;
-  const arm=(sgn,w,pole)=>{const s=chest.clone().addScaledVector(cf.x,sgn*ax).addScaledVector(cf.y,.035*kh),U=.30*kh,F=.275*kh,d=w.clone().sub(s),l=d.length(),mx=(U+F)*.995;if(l>mx)s.addScaledVector(d,(l-mx)/l);
+ // hips, spine and shoulders at time t
+ body(t){const K=this.K,g=i=>curve(K,i,t),kh=this.k,u=clamp((t-this.ti*.55)/(this.ti*.45),0,1),m=u*u*(3-2*u),stay=1-.85*clamp((t-this.ti-.05)/.4,0,1),fb=(g(8)+(this.bendA*(1-m)+this.bendI*m)*stay)*rad,sb=g(9)*rad;
+   const spine=V(Math.sin(sb),Math.cos(fb)*Math.cos(sb),Math.sin(fb)*Math.cos(sb)).normalize(),fbA=fb/(35*rad),P=V(g(10)*kh,kh*(.90+.05*(1-fbA)),-.16*fbA*kh);
+   const frame=(ax,turn)=>{const c=Math.cos(turn*rad),n=-Math.sin(turn*rad),x=V(c,-(ax.x*c+ax.z*n)/ax.y,n).normalize();return{y:ax,x,z:V().crossVectors(x,ax)}};
+   const pf=frame(V(0,1,0).lerp(spine,.55).normalize(),g(6)),cf=frame(spine,g(7)),chest=P.clone().addScaledVector(spine,.46*kh);
+   return{spine,P,pf,cf,chest,heel:g(11),sh:s=>chest.clone().addScaledVector(cf.x,s*this.ax).addScaledVector(cf.y,.035*kh)}}
+ pose(t){const c=this.club(t),W=B.hands[['w','n','s'][this.o.grip]].w,kh=this.k,{spine,P,pf,cf,chest,heel,sh}=this.body(t);
+  const wr=i=>c.G.clone().addScaledVector(c.xs,W[i][0]/100).addScaledVector(c.D,W[i][1]/100).addScaledVector(c.zs,W[i][2]/100);
+  const arm=(sgn,w,pole)=>{const s=sh(sgn),U=.30*kh,F=.275*kh,d=w.clone().sub(s),l=d.length(),mx=(U+F)*.995;if(l>mx)s.addScaledVector(d,(l-mx)/l);
    const e=w.clone().sub(s),q=clamp(e.length(),.08,mx),k=(U*U-F*F+q*q)/(2*q),h=Math.sqrt(Math.max(0,U*U-k*k));e.normalize();const p=pole.clone().addScaledVector(e,-pole.dot(e)).normalize();return{s,e:s.clone().addScaledVector(e,k).addScaledVector(p,h),w}};
   const loc=(x,y,z)=>cf.x.clone().multiplyScalar(x).addScaledVector(cf.y,y).addScaledVector(cf.z,z),post=clamp((t-this.ti)/.3,0,1);
   const lead=arm(1,wr(0),loc(.45,-1,.1)),trail=arm(-1,wr(1),loc(-.35,-1,-.25+.3*post));
@@ -82,13 +99,13 @@ class Swing{
    const p=pf.z.clone().multiplyScalar(.75).add(V(s*.25+(tr?heel*3:0),0,.55));p.addScaledVector(e,-p.dot(e)).normalize();return{hip,knee:hip.clone().addScaledVector(e,k).addScaledVector(p,h),ank,toe:tr?heel*3.4:0,yaw:tr?-8+heel*520:18+post*8}};
   const neck=chest.clone().addScaledVector(spine,.10*kh),hd=neck.clone().addScaledVector(spine,.10*kh).add(V(0,.055,.015)),look=this.ball.clone().sub(hd).normalize(),far=V(1,-.05,0).normalize(),lk=clamp((t-this.ti-.06)/.45,0,1);
   look.lerp(V(-.05,-.55,.83),.35).normalize().lerp(far,lk*lk*(3-2*lk)*(this.kind==='full'?1:this.o.club.kind==='putter'?.25:.6)).normalize();
-  return{...c,P,pf,cf,chest,neck,hd,look,lead,trail,legs:[leg(1),leg(-1)],spine}}
+  return{...c,P,pf,cf,chest,sh,neck,hd,look,lead,trail,legs:[leg(1),leg(-1)],spine}}
 }
 window.SwingEngine={V,rad,clamp,YD,spec,strike,shapeName,Swing,FC};
 })();
 // Swing Lab screen: draws the 3D golfer, the two swings and the explanations
 (()=>{
-const T=window.THREE,B=window.GolfBag,{V,rad,clamp,YD,strike,shapeName,Swing,FC}=window.SwingEngine,$=i=>document.getElementById(i),COL=['#ffd23f','#ff5fae'],GN=['Weak','Neutral','Strong'];
+const T=window.THREE,B=window.GolfBag,{V,rad,clamp,YD,strike,shapeName,Swing,FC}=window.SwingEngine,$=i=>document.getElementById(i),COL=['#ffd23f','#ff5fae'],SHO='#ffffff',HIP='#ff8a3d',GN=['Weak','Neutral','Strong'];
 const col=h=>new T.Color(h).convertSRGBToLinear(),mat=(c,o={})=>new T.MeshStandardMaterial({color:col(c),roughness:.82,metalness:0,side:T.DoubleSide,...o});
 // a tube whose rings are moved every frame
 class Tube{constructor(n,m,material){this.n=n;this.m=m;const g=this.g=new T.BufferGeometry(),c=n*(m+1);this.p=new Float32Array(c*3);this.q=new Float32Array(c*3);const uv=new Float32Array(c*2),ix=[];
@@ -105,7 +122,7 @@ const handGeo={};function handMesh(k,h){const id=k+h;if(handGeo[id])return handG
 const HAT={0:'cap',1:'visor',2:'bucket',3:'beanie',5:'back',6:'flat',7:'brim',8:'brim',9:'band'};
 class Golfer{
  constructor(sw,tint){const me=B.S().me,ph=B.phys(me),n=k=>B.OPT[k][1][me[k]],g=this.g=new T.Group();this.sw=sw;this.tint=tint;const gh=tint!=null,M=(c,o)=>gh?mat(tint,{transparent:true,opacity:.42,...o}):mat(c,o);
-  const kh=sw.k,kw=this.kw=kh**.75,u=.0046*kw,arm=B.armOf(ph),skin=M(me.skin),add=(t)=>{g.add(t.mesh);return t};this.arm=t=>arm(t)/2.5*.0128*(1+(kw-1)*Math.min(1,(1-t)/.35));sw.ax=ph.ax*u*1.06;
+  const kh=sw.k,kw=this.kw=kh**.75,u=.0046*kw,arm=B.armOf(ph),skin=M(me.skin),add=(t)=>{g.add(t.mesh);return t};this.arm=t=>arm(t)/2.5*.0128*(1+(kw-1)*Math.min(1,(1-t)/.35));
   // shirt with its pattern
   let shirt=M(me.topC);const pat=n('pat');if(!gh&&me.pat){const own=pat==='Stripes'||pat==='Color block'||pat==='Chest stripe';const body=own?(pat==='Stripes'?[0,1,2,3,4,5].map(i=>`<rect y="${i*21+4}" width="128" height="8" fill="${me.top2}"/>`).join(''):`<rect y="${pat==='Color block'?0:34}" width="128" height="${pat==='Color block'?52:16}" fill="${me.top2}"/>`):pat==='Gradient'?`<defs><linearGradient id="q" x2="0" y2="1"><stop stop-color="${me.top2}"/><stop offset="1" stop-color="${me.topC}"/></linearGradient></defs><rect width="128" height="128" fill="url(#q)"/>`:`<defs>${B.cloPat('q',pat,me.topC,me.top2)}</defs><rect width="128" height="128" fill="url(#q)"/>`;
    const x=svgTex(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128"><rect width="128" height="128" fill="${me.topC}"/>${body}</svg>`,512,512,()=>lab.dirty=1);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(own?1:2,1);shirt=mat('#ffffff',{map:x})}
@@ -142,10 +159,13 @@ class Golfer{
   else if(k==='driver'||k==='wood'||k==='hybrid'){const s={driver:[.108,.036,.062],wood:[.080,.025,.050],hybrid:[.055,.022,.044]}[k],q=new T.SphereGeometry(1,28,20),A=q.attributes.position;for(let i=0;i<A.count;i++)if(A.getX(i)>.28)A.setX(i,.28);q.computeVertexNormals();const b=new T.Mesh(q,dark);b.scale.set(...s);b.position.set(-s[0]*.28,-.004,.045);b.castShadow=true;hg.add(b);const f=new T.Mesh(new T.CircleGeometry(1,28),metal);f.scale.set(s[2]*.9,s[1]*.86,1);f.rotation.y=Math.PI/2;f.position.set(.0008,-.004,.045);hg.add(f)}
   else{const loft={long:24,mid:32,short:40,wedge:54}[k]||34,sh=new T.Shape();sh.moveTo(-.004,.004);sh.lineTo(.004,-.026);sh.quadraticCurveTo(.045,-.034,.080,-.026);sh.quadraticCurveTo(.090,.006,.080,.032);sh.lineTo(.066,.034);sh.lineTo(.006,.004);const q=new T.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:true,bevelSize:.0015,bevelThickness:.0015,bevelSegments:1}),A=q.attributes.position,tl=Math.tan(loft*rad);for(let i=0;i<A.count;i++){const x=A.getX(i),y=A.getY(i),z=A.getZ(i);A.setXYZ(i,z-.008-(y+.006)*tl,y,x)}q.computeVertexNormals();const b=new T.Mesh(q,metal);b.castShadow=true;hg.add(b);for(let i=0;i<4;i++){const y=-.020+i*.008,l=new T.Mesh(new T.BoxGeometry(.0012,.0012,.052),M('#5b666d'));l.position.set(.0022-(y+.006)*tl,y,.045);hg.add(l)}}
   const mk=(c,len,w)=>{const a=new T.Group(),m=new T.MeshBasicMaterial({color:col(c),depthTest:false,transparent:true}),s=new T.Mesh(new T.CylinderGeometry(w,w,len,10),m),t=new T.Mesh(new T.ConeGeometry(w*3.2,w*9,14),m);s.rotation.z=t.rotation.z=-Math.PI/2;s.position.x=len/2;t.position.x=len+w*4;s.renderOrder=t.renderOrder=9;a.add(s,t);return a};
-  this.fa=mk('#ffffff',.17,.0028);this.fa.position.copy(FC);hg.add(this.fa);this.only=null}
+  this.fa=mk('#ffffff',.17,.0028);this.fa.position.copy(FC);hg.add(this.fa);
+  this.bars=[SHO,HIP].map(c=>{const m=new T.MeshBasicMaterial({color:col(c),depthTest:false,transparent:true}),q=new T.Group(),rod=new T.Mesh(new T.CylinderGeometry(.007,.007,1,10),m),e=[0,1].map(()=>new T.Mesh(new T.SphereGeometry(.024,16,12),m));for(const x of[rod,...e]){x.renderOrder=10;q.add(x)}q.userData={rod,e};g.add(q);return q})}
+ // the line across the shoulders or hips, drawn a little past the body so it reads from every side
+ bar(q,a,b){const d=b.clone().sub(a),l=d.length();d.normalize();const A=a.clone().addScaledVector(d,-.03),B2=b.clone().addScaledVector(d,.03),{rod,e}=q.userData;e[0].position.copy(A);e[1].position.copy(B2);rod.position.lerpVectors(A,B2,.5);rod.scale.set(1,l+.06,1);rod.quaternion.setFromUnitVectors(V(0,1,0),d)}
  // overlay ghost: only what differs
- slim(){for(const x of[this.torso,this.belt,this.seat,this.neck,...this.legs,...(this.shorts||[]),...(this.socks||[])])x.mesh.visible=false;if(this.skirt)this.skirt.mesh.visible=false;this.head.visible=false;this.delt.forEach(d=>d.visible=false);this.shoes.forEach(s=>s.visible=false)}
- set(t,arrows){const p=this.sw.pose(Math.min(t,this.sw.T)),{ph,u}=this,m=new T.Matrix4().makeBasis(p.xs,p.D,p.zs).setPosition(p.G);this.club.matrix.copy(m);this.club.matrixWorldNeedsUpdate=true;this.fa.visible=arrows;
+ slim(){for(const x of[this.torso,this.belt,this.seat,this.neck,...this.legs,...(this.shorts||[]),...(this.socks||[])])x.mesh.visible=false;if(this.skirt)this.skirt.mesh.visible=false;this.head.visible=false;this.delt.forEach(d=>d.visible=false);this.shoes.forEach(s=>s.visible=false);this.ghost=1}
+ set(t,arrows){const p=this.sw.pose(Math.min(t,this.sw.T)),{ph,u}=this,m=new T.Matrix4().makeBasis(p.xs,p.D,p.zs).setPosition(p.G);this.club.matrix.copy(m);this.club.matrixWorldNeedsUpdate=true;this.fa.visible=arrows;this.bars.forEach(q=>q.visible=lab.bars&&!this.ghost&&!['impact','flight'].includes(lab.view));this.bar(this.bars[0],p.trail.s,p.lead.s);this.bar(this.bars[1],p.P.clone().addScaledVector(p.pf.x,-.15*this.sw.k),p.P.clone().addScaledVector(p.pf.x,.15*this.sw.k));
   const mix=(a,b,k)=>a.clone().lerp(b,k).normalize(),fat=ph.fat*.03,sh=ph.sh*u*.80,wa=ph.wa*u*.80,hp=ph.hp*u*.94,base=p.P.clone().addScaledVector(p.pf.y,-.02),top=p.chest;
   const prof=[[0,hp,hp*.66],[.12,hp*.98,hp*.66],[.34,wa,wa*.72+fat*1.3],[.55,(wa+sh)/2*1.0,(wa+sh)/2*.68+fat],[.80,sh*1.0,sh*.68+(ph.cv>.5?.016:0)],[1.0,sh*1.02,sh*.62],[1.12,sh*.93,sh*.50],[1.19,sh*.55,.062],[1.24,.060,.056]],at=k=>{let i=0;while(i<prof.length-2&&k>prof[i+1][0])i++;const f=clamp((k-prof[i][0])/(prof[i+1][0]-prof[i][0]),0,1),s=f*f*(3-2*f);return[prof[i][1]+(prof[i+1][1]-prof[i][1])*s,prof[i][2]+(prof[i+1][2]-prof[i][2])*s]};
   const place=k=>{const j=clamp((k-.15)/.75,0,1),q=j*j*(3-2*j);return{c:base.clone().lerp(top,k).add(V(0,0,-.02*Math.sin(Math.PI*clamp(k,0,1)))),x:mix(p.pf.x,p.cf.x,q),z:mix(p.pf.z,p.cf.z,q)}};
@@ -166,8 +186,8 @@ class Golfer{
 }
 
 // ---------- the lab ----------
-const lab=window.__lab={dirty:1,t:0,play:false,speed:.5,view:'duo',second:'back',mode:'side',tend:'typical',boost:true,yaw:0,pit:0,zoom:1,a:{club:'7i',grip:1,face:0,path:0},b:{club:'7i',grip:2,face:0,path:0}};
-try{const s=JSON.parse(localStorage.getItem('golflab2')||'{}');for(const k of['view','second','mode','tend','speed','boost'])if(typeof s[k]===typeof lab[k])lab[k]=s[k];if(lab.second!=='dtl')lab.second='back'}catch{}
+const lab=window.__lab={bars:true,dirty:1,t:0,play:false,speed:.5,view:'duo',second:'back',mode:'side',tend:'typical',boost:true,yaw:0,pit:0,zoom:1,a:{club:'7i',grip:1,face:0,path:0},b:{club:'7i',grip:2,face:0,path:0}};
+try{const s=JSON.parse(localStorage.getItem('golflab2')||'{}');for(const k of['view','second','mode','tend','speed','boost','bars'])if(typeof s[k]===typeof lab[k])lab[k]=s[k];if(lab.second!=='dtl')lab.second='back'}catch{}
 const club=id=>B.C.find(c=>c.id===id)||B.C[10],FL=2.6,both=()=>lab.mode!=='solo',R=s=>B.rl(s),lr=v=>(v>0)!==B.lefty()?'right':'left';
 let ren,scene,cam,root,ground,A=[],raf=0,last=0,shadowL;
 const CAMS={face:{p:[0,1.05,5],l:[.02,.98,.15],w:2.55,h:2.5},back:{p:[0,1.15,-5],l:[.02,.98,.10],w:2.55,h:2.5},dtl:{p:[-5,1.25,.42],l:[0,1.0,.38],w:2.4,h:2.5},above:{p:[.02,6,.55],l:[.02,0,.549],w:2.9,h:2.3,up:[0,0,-1]},impact:{w:.62,h:.52},flight:{w:0,h:0}};
@@ -225,8 +245,9 @@ Through:['You have to keep rolling the hands over to save it.','Forearms cross n
 Finish:['Ball tends to finish {R}, higher and shorter.','Ball finishes near the target if the path is good too.','Ball tends to finish {L}, lower with more roll.']};
 const PUTT=['The face can hang open, so putts leak {R}.','The face stays square to your line.','The face can close, so putts leak {L}.'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),n1=v=>Math.abs(v)<.05?'0':Math.abs(v).toFixed(Math.abs(v)<10?1:0).replace('.0',''),nm=i=>{const s=i?lab.b:lab.a;return`${club(s.club).name}, ${GN[s.grip].toLowerCase()}`};
+const turnSay=(s,t)=>{const b=s.body(t),a=f=>Math.round(-Math.atan2(f.x.z,f.x.x)/rad),w=v=>Math.abs(v)<4?'square':`${Math.abs(v)}° ${v>0?'toward':'away from'} the target`,dot=c=>`<i style="background:${c};border:1.5px solid #10271a"></i>`;return`<p>${dot(SHO)}<b>Shoulders:</b> ${w(a(b.cf))}<br>${dot(HIP)}<b>Hips:</b> ${w(a(b.pf))}</p>`};
 let curPh='';function phase(){const s=A[0].sw,t=lab.t;let k=0;s.phases.forEach(([,u],i)=>{if(t>=u-.02)k=i});const flying=t>s.T+.05,p=flying?'Finish':s.phases[k][0];if(p===curPh)return;curPh=p;for(const b of $('labPh').children)b.setAttribute('aria-pressed',b.dataset.p===p);
- $('labSay').innerHTML=`<h3>${p}</h3>`+A.map((r,i)=>{const o=i?lab.b:lab.a,c=club(o.club);return`<p><i style="background:${COL[i]}"></i><b>${GN[o.grip]}:</b> ${esc(R(c.kind==='putter'&&['Impact','Through','Finish'].includes(p)?PUTT[o.grip]:SAY[p][o.grip]))}</p>`}).filter((x,i,a)=>a.length<2||lab.a.grip!==lab.b.grip||!i).join('')}
+ $('labSay').innerHTML=`<h3>${p}</h3>`+turnSay(s,s.phases.find(q=>q[0]===p)[1])+A.map((r,i)=>{const o=i?lab.b:lab.a,c=club(o.club);return`<p><i style="background:${COL[i]}"></i><b>${GN[o.grip]}:</b> ${esc(R(c.kind==='putter'&&['Impact','Through','Finish'].includes(p)?PUTT[o.grip]:SAY[p][o.grip]))}</p>`}).filter((x,i,a)=>a.length<2||lab.a.grip!==lab.b.grip||!i).join('')}
 const deg=(v,a,b)=>Math.abs(v)<.05?'0°':`${n1(v)}° ${v>0?a:b}`;
 function impactSvg(r,i){const f=B.lefty()?-1:1,k=lab.boost?3:2.4,fa=r.face*k*f,pa=r.path*k*f,di=r.dir*k*f,ar=(a,len,c,w,dash='')=>`<g transform="rotate(${a.toFixed(1)} 110 132)"><path d="M110 ${dash?132:178}V${132-len}" stroke="${c}" stroke-width="${w}" ${dash}/><path d="M${110-w*2} ${134-len}L110 ${120-len}L${110+w*2} ${134-len}Z" fill="${c}"/></g>`;
  return`<svg viewBox="0 0 220 200" role="img" aria-label="Clubface and path at impact seen from above"><rect width="220" height="200" rx="10" fill="#3d8644"/><path d="M110 8V196" stroke="#fff" stroke-dasharray="3 6" stroke-width="2"/>${ar(pa,74,COL[i],6)}${ar(di,104,'#ffffff',2.5,'stroke-dasharray="7 4"')}<g transform="rotate(${fa.toFixed(1)} 110 142)"><path d="M${f>0?84:136} 143H${f>0?142:78}L${f>0?138:82} 156L${f>0?84:136} 151Z" fill="#dfe6ea" stroke="#1a2126" stroke-width="2"/><path d="M${f>0?84:136} 143H${f>0?142:78}" stroke="#fff" stroke-width="4"/></g><circle cx="110" cy="133" r="8" fill="#fff" stroke="#1a2126" stroke-width="1.500"/></svg>`}
@@ -246,9 +267,10 @@ function text(){curPh='';const L=B.lefty(),op=(v)=>deg(v,'open','closed'),pt=(v)
  $('labB2').hidden=!both();ctl()}
 function ctl(){const press=(id,k,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===String(v))};press('labMode','mode',lab.mode);press('labView','view',lab.view);press('labSpd','speed',lab.speed);press('labTend','tend',lab.tend);$('labBoost').checked=lab.boost;$('labPlay').textContent=lab.play?'Pause':'Play';
  for(const[k,i]of[['a',0],['b',1]]){$('lab-'+k+'-club').value=lab[k].club;for(const b of $('lab-'+k+'-grip').children)b.setAttribute('aria-pressed',+b.dataset.v===lab[k].grip)}$('labB').hidden=!both();
- const duo=lab.view==='duo',two=duo&&lab.mode==='side'&&both(),side=!duo&&lab.mode==='side'&&lab.view!=='flight';$('labV').className=duo?two?'duo duo2':'duo':'';$('labTwo').hidden=!duo;press('labSec','second',lab.second);$('labTags').innerHTML=(both()?[0,1]:[0]).map(i=>`<span style="${side?`left:${i*50}%`:two?`left:0;top:${i*50}%`:`left:0;top:${i*30}px`}"><i style="background:${COL[i]}"></i>${esc(GN[(i?lab.b:lab.a).grip])}${lab.a.club!==lab.b.club||!both()?', '+esc(club((i?lab.b:lab.a).club).chip):''}</span>`).join('')+(duo?(two?[50,0]:[0]).map(b=>['Face on',lab.second==='back'?'From behind':'Down the line'].map((n,j)=>`<em style="left:${j*50}%;bottom:${b}%">${n}</em>`).join('')).join('')+`<u style="left:calc(50% - 1px);top:0;bottom:0;width:2px"></u>${two?'<u style="top:calc(50% - 1px);left:0;right:0;height:2px"></u>':''}`:'');$('labKey').hidden=!['impact','above'].includes(lab.view);$('labKey').textContent='White: clubface. Color: club path.'+(lab.boost?' Drawn 3x bigger.':'');try{localStorage.setItem('golflab2',JSON.stringify({view:lab.view,second:lab.second,mode:lab.mode,tend:lab.tend,speed:lab.speed,boost:lab.boost}))}catch{}}
+ const duo=lab.view==='duo',two=duo&&lab.mode==='side'&&both(),side=!duo&&lab.mode==='side'&&lab.view!=='flight';$('labV').className=duo?two?'duo duo2':'duo':'';$('labTwo').hidden=!duo;press('labSec','second',lab.second);$('labTags').innerHTML=(both()?[0,1]:[0]).map(i=>`<span style="${side?`left:${i*50}%`:two?`left:0;top:${i*50}%`:`left:0;top:${i*30}px`}"><i style="background:${COL[i]}"></i>${esc(GN[(i?lab.b:lab.a).grip])}${lab.a.club!==lab.b.club||!both()?', '+esc(club((i?lab.b:lab.a).club).chip):''}</span>`).join('')+(duo?(two?[50,0]:[0]).map(b=>['Face on',lab.second==='back'?'From behind':'Down the line'].map((n,j)=>`<em style="left:${j*50}%;bottom:${b}%">${n}</em>`).join('')).join('')+`<u style="left:calc(50% - 1px);top:0;bottom:0;width:2px"></u>${two?'<u style="top:calc(50% - 1px);left:0;right:0;height:2px"></u>':''}`:'');$('labKey').hidden=!['impact','above'].includes(lab.view);$('labKey').textContent='White: clubface. Color: club path.'+(lab.boost?' Drawn 3x bigger.':'');try{localStorage.setItem('golflab2',JSON.stringify({view:lab.view,second:lab.second,mode:lab.mode,tend:lab.tend,speed:lab.speed,boost:lab.boost,bars:lab.bars}))}catch{}}
 function wire(){const opts=B.C.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');for(const k of['a','b']){$('lab-'+k+'-club').innerHTML=opts;$('lab-'+k+'-club').onchange=e=>{lab[k].club=e.target.value;if(k==='a'&&lab.link!==false)lab.b.club=e.target.value;if(k==='b')lab.link=lab.a.club===lab.b.club;lab.t=0;build()};$('lab-'+k+'-grip').onclick=e=>{if(e.target.dataset.v){lab[k].grip=+e.target.dataset.v;build()}};for(const q of['face','path'])$('lab-'+k+'-'+q).oninput=e=>{lab[k][q]=+e.target.value;build()}}
  const seg=(id,fn)=>$(id).onclick=e=>{const v=e.target.dataset?.v;if(v!=null){fn(v);lab.dirty=1;ctl()}};seg('labMode',v=>{lab.mode=v;build()});seg('labView',v=>{lab.view=v;lab.yaw=lab.pit=0;lab.zoom=1;if(v==='impact'){lab.t=A[0].sw.ti;lab.play=false}if(v==='flight'){lab.t=A[0].sw.ti-.25;lab.play=true}});seg('labSec',v=>{lab.second=v;lab.yaw=lab.pit=0;lab.zoom=1});seg('labSpd',v=>lab.speed=+v);seg('labTend',v=>{lab.tend=v;build()});
+ $('labPh').insertAdjacentHTML('afterend','<label style="display:flex;gap:10px;align-items:center;min-height:44px;padding:0 16px"><input type="checkbox" id="labBars" style="width:22px;min-height:22px;accent-color:var(--deep)">Show shoulder and hip lines</label>');$('labBars').checked=lab.bars;$('labBars').onchange=e=>{lab.bars=e.target.checked;lab.dirty=1;ctl()};
  $('labBoost').onchange=e=>{lab.boost=e.target.checked;build()};$('labPlay').onclick=()=>{lab.play=!lab.play;if(lab.play&&lab.t>=total())lab.t=0;ctl()};$('labT').oninput=e=>{lab.play=false;lab.t=e.target.value/1000*total();lab.dirty=1;ctl()};
  $('labPh').onclick=e=>{const u=e.target.dataset?.u;if(u!=null){lab.play=false;lab.t=+u;lab.dirty=1;ctl()}};$('labReset').onclick=()=>{for(const k of['a','b'])lab[k].face=lab[k].path=0;build()};
  const c=$('labC'),pt=new Map();let gap=0;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY])};c.onpointerup=c.onpointercancel=e=>{pt.delete(e.pointerId);gap=0};c.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;if(pt.size===2){pt.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)lab.zoom=clamp(lab.zoom*d/gap,.6,4);gap=d}else{lab.yaw-=(e.clientX-p[0])*.008;lab.pit-=(e.clientY-p[1])*.006;pt.set(e.pointerId,[e.clientX,e.clientY])}lab.dirty=1};c.onwheel=e=>{e.preventDefault();lab.zoom=clamp(lab.zoom*Math.exp(-e.deltaY*.001),.6,4);lab.dirty=1};c.ondblclick=()=>{lab.yaw=lab.pit=0;lab.zoom=1;lab.dirty=1};
